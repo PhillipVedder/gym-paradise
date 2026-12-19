@@ -49,6 +49,8 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { ProductViewer } from '@/components/product-viewer';
+import { MAKERS, type Maker } from '@/lib/product-catalogue';
 import { LayoutLibrary } from '@/components/layout-library';
 import {
   Dialog,
@@ -129,7 +131,8 @@ export default function GymApp() {
   } | null>(null);
   const suppressClickUntil = useRef(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const [category, setCategory] = useState<Category>('All equipment');
+  const [studioKind, setStudioKind] = useState<EquipmentKind | null>(null);
+  const [category, setCategory] = useState<Category | Maker>('All equipment');
   const [search, setSearch] = useState('');
   const [panel, setPanel] = useState<'equipment' | 'style'>('equipment');
   const [customizerExpanded, setCustomizerExpanded] = useState(false);
@@ -411,6 +414,12 @@ export default function GymApp() {
   }
   const priority = [
     'rack',
+    'hsincline',
+    'tgskillmill',
+    'hslinear',
+    'hsrow',
+    'tgpure',
+    'tgride',
     'bench',
     'cable',
     'legpress',
@@ -425,10 +434,17 @@ export default function GymApp() {
   const visible = CATALOG.filter(
     (e) =>
       (!likedOnly || liked.includes(e.kind)) &&
-      (category === 'All equipment' || e.category === category) &&
-      `${e.name} ${e.detail} ${e.tag} ${e.category} ${e.kind}`
+      (category === 'All equipment' ||
+        e.category === category ||
+        e.product?.maker === category) &&
+      search
         .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+        .split(/[\s-]+/)
+        .every((token) =>
+          `${e.product?.maker ?? ''} ${e.name} ${e.detail} ${e.tag} ${e.category} ${e.kind} ${e.product?.labels.join(' ') ?? ''}`
+            .toLowerCase()
+            .includes(token),
+        ),
   ).sort((a, b) => rank(a.kind) - rank(b.kind));
   function add(
     kind: EquipmentKind,
@@ -437,7 +453,9 @@ export default function GymApp() {
   ) {
     if (!ready || !storage.loaded) return false;
     if (latest.current.items.length >= MAX_ITEMS) {
-      notify('Your room supports up to 40 pieces. Remove one to add another.');
+      notify(
+        `Your room supports up to ${MAX_ITEMS} pieces. Remove one to add another.`,
+      );
       return false;
     }
     if (modeRef.current !== 'build') {
@@ -832,6 +850,16 @@ export default function GymApp() {
     <main
       className={`gym-shell ${portrait ? 'portrait' : ''} ${mode} ${collapsed ? 'collapsed' : ''} ${customizerExpanded ? 'customizer-expanded' : ''} ${cleanView ? 'clean-view' : ''}`}
     >
+      {studioKind && (
+        <ProductViewer
+          kind={studioKind}
+          close={() => setStudioKind(null)}
+          full={!ready || !storage.loaded || layout.items.length >= MAX_ITEMS}
+          place={() => {
+            if (add(studioKind)) setStudioKind(null);
+          }}
+        />
+      )}
       <MachineFinishDialog
         item={item}
         layout={layout}
@@ -958,13 +986,22 @@ export default function GymApp() {
                   <select
                     aria-label="Filter equipment"
                     value={category}
-                    onChange={(e) => setCategory(e.target.value as Category)}
+                    onChange={(e) =>
+                      setCategory(e.target.value as Category | Maker)
+                    }
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>
                         {c === 'All equipment' ? 'All types' : c}
                       </option>
                     ))}
+                    <optgroup label="Brands">
+                      {MAKERS.map((maker) => (
+                        <option key={maker} value={maker}>
+                          {maker}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                   <ChevronDown size={15} />
                 </label>
@@ -1016,6 +1053,9 @@ export default function GymApp() {
                         draggable={false}
                         alt=""
                       />
+                      {e.product && (
+                        <span className="product-maker">{e.product.maker}</span>
+                      )}
                       <strong>{e.name}</strong>
                       <small>
                         {e.width} × {e.depth} m
@@ -1024,6 +1064,18 @@ export default function GymApp() {
                         <Plus size={15} strokeWidth={2.4} />
                       </span>
                     </button>
+                    {e.product && (
+                      <button
+                        type="button"
+                        className="inspect-model"
+                        disabled={!ready || !storage.loaded}
+                        title="Inspect in 3D"
+                        aria-label={`Inspect ${e.name} in 3D`}
+                        onClick={() => setStudioKind(e.kind)}
+                      >
+                        <Box size={16} />
+                      </button>
+                    )}
                     <button
                       className="favourite"
                       aria-label={`Favourite ${e.name}`}
@@ -1262,7 +1314,9 @@ export default function GymApp() {
                     ? storage.data.collection.find(
                         (c) => c.id === item.collectionId,
                       )?.name + ' · similar model'
-                    : 'Approximate model · drag to reposition'}
+                    : EQUIPMENT[item.kind].product
+                      ? `${EQUIPMENT[item.kind].product?.maker} · independent model`
+                      : 'Approximate model · drag to reposition'}
                 </small>
               </div>
               <div className="selection-actions">

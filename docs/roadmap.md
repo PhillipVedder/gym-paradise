@@ -4,7 +4,7 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 
 ## Available
 
-- [x] 36 equipment types and a complete example gym.
+- [x] 42 equipment types and a complete example gym.
 - [x] 3D preview placement, overlap/bounds checks, rotate, trash, undo/redo.
 - [x] Orbit, pan, overhead planning and first-person exploration.
 - [x] Named layouts, equipment thumbnails, local favourites and vertical tour capture.
@@ -24,9 +24,10 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 
 ## Then: deepen the gym builder
 
-- [ ] Build a verified brand/model catalogue with dimensions, source links and confidence states.
+- [x] Add [six independent product studies](product-models.md) with manufacturer dimensions, source links, 3D inspection and label suggestions.
+- [ ] Expand coverage with verified manufacturer geometry and per-model confidence states.
 - [ ] Add licensed, downloadable, mobile-optimised equipment models where available.
-- [ ] Keep an explicitly labelled similar model when an exact asset is unavailable.
+- [x] Keep an explicitly labelled similar model when an exact asset is unavailable.
 - [ ] Extend artwork, mirror and zone placement beyond the current single-region controls.
 - [ ] Design arbitrary floor plans once placement and collision rules support them.
 

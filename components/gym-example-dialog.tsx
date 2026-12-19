@@ -121,8 +121,8 @@ export function GymExampleDialog({
               ))}
             </ol>
             <p className="example-caption">
-              Purple lighting, a mirrored mural wall, three benches and a
-              dedicated sled lane.
+              Six Hammer Strength and Technogym studies, four adjustable
+              benches, a mirrored mural wall and a dedicated sled lane.
             </p>
           </div>
         </div>

@@ -4,7 +4,7 @@ The user wants to design, explore, and share a dream private gym. Primary platfo
 
 Visual direction approved: Fitness Cartel-inspired warehouse scale, contemporary strength machines, purple/cyan/white lighting, long mirror and dumbbell walls, expressive wall art. Use the supplied references as inspiration. Create an original environment.
 
-Supported machine families should eventually include Hammer Strength and Technogym. Recognising the exact machine is separate from obtaining a verified 3D asset. If an exact model is unavailable, offer a clearly labelled similar model while preserving the exact item on a wishlist. Do not represent approximate geometry as an exact manufacturer model.
+The first six model studies cover Hammer Strength and Technogym. [Review the references and dimensions](product-models.md). Recognising the exact machine is separate from obtaining a verified 3D asset. If an exact model is unavailable, offer a clearly labelled similar model while preserving the exact item on a wishlist. Do not represent approximate geometry as an exact manufacturer model.
 
 First milestone: editable gym, first-person exploration, browser-local save, and both input styles. After that: richer equipment and decoration, reliable phone tours and sharing, equipment photo identification/catalogue matching, and eventually progress logging.
 

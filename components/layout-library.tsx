@@ -10,7 +10,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { MAX_LAYOUTS, type SavedLayout } from '@/lib/gym-records';
-import { DEFAULT_LAYOUT, type GymLayout } from '@/lib/gym-data';
+import { CATALOG, DEFAULT_LAYOUT, type GymLayout } from '@/lib/gym-data';
 import { CLUB_LAYOUT } from '@/lib/club-layout';
 import { roomSize } from '@/lib/gym-design';
 
@@ -154,7 +154,9 @@ export function LayoutLibrary({
           <Layers3 />
           <span>
             <strong>Paradise showcase</strong>
-            <small>All 36 equipment types in a 32 × 36 m gym</small>
+            <small>
+              All {CATALOG.length} equipment types in a 32 × 36 m gym
+            </small>
           </span>
           <ArrowUpRight />
         </button>

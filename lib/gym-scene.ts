@@ -1016,9 +1016,12 @@ export function createGymScene(
   window.addEventListener('blur', clearInputs);
   document.addEventListener('visibilitychange', visibility);
   function render() {
-    if (document.querySelector('[role="dialog"]')) {
+    const dialog = document.querySelector('[role="dialog"]');
+    if (dialog) {
       keys.clear();
       joystick = { x: 0, y: 0 };
+      // The opaque product stage has its own camera. Avoid drawing a second scene behind it.
+      if (dialog.classList.contains('product-viewer')) return;
     }
     if (mode === 'explore' && layout) {
       const dt = Math.min(engine.getDeltaTime() / 1000, 0.045);

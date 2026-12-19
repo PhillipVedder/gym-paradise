@@ -25,7 +25,11 @@ The current room remains rectangular, with one mural, one mirror wall and one tu
 
 ## Example gym
 
-Choose **Layouts → Paradise showcase → Load example gym**. Paradise showcase is a 32 × 36 m warehouse with all 36 catalogue types, 38 pieces including three benches, six training zones, a clear central walkway, a sled lane, purple lighting and a mirrored mural wall. The dialog includes a floor-plan preview and a portable example download. Loading uses normal layout history and cloud saves; Undo restores the previous layout during the session. Collection and workout data is preserved.
+Choose **Layouts → Paradise showcase → Load example gym**. Paradise showcase is a 32 × 36 m warehouse with all 42 catalogue types, 44 pieces including four adjustable benches, six training zones, a clear central walkway, a sled lane, purple lighting and a mirrored mural wall. The dialog includes a floor-plan preview and a portable example download. Loading uses normal layout history and cloud saves; Undo restores the previous layout during the session. Collection and workout data is preserved.
+
+## Inspect equipment
+
+Choose **Hammer Strength** or **Technogym** under **All types**. Tap the cube on a card to rotate and zoom the machine. **Manufacturer specs** opens its source. **Preview on gym floor** starts placement. Both After Hours and Paradise showcase include all six [independent product studies](product-models.md). Existing saved layouts retain their earlier equipment.
 
 ## Camera and placement controls
 
@@ -42,7 +46,7 @@ Open **Share** to take a photo of the current view or prepare a clean walkthroug
 
 ## Current experience
 
-- 36 original approximate equipment types, covering strength, cables, free weights, cardio and functional training. Searchable catalogue, up to 40 placements; drag a translucent 3D preview from the library, drop onto a clear floor position, or discard into the bin. Tap-to-preview, Place/Rotate/Cancel and keyboard placement are also available. Existing pieces can be dragged into the bin; undo/redo restores changes.
+- 42 original equipment types, covering strength, cables, free weights, cardio and functional training. Searchable catalogue, up to 48 placements; drag a translucent 3D preview from the library, drop onto a clear floor position, or discard into the bin. Tap-to-preview, Place/Rotate/Cancel and keyboard placement are also available. Existing pieces can be dragged into the bin; undo/redo restores changes.
 - Warehouse, original comic mural, mirror wall, physically based metal/upholstery materials, studio reflections, shadow maps, lighting themes, floor and frame finishes, and private custom wall art.
 - First-person keyboard/touch walking with collision checks. Tap nearby equipment to open its training log.
 - A private photo collection with exact real-world brand/model notes and source links. Wishlist records stay linked to similar 3D representations.

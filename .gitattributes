@@ -4,3 +4,4 @@
 *.env binary
 *.webp binary
 *.woff2 binary
+*.glb binary

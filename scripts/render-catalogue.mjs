@@ -33,8 +33,19 @@ try {
       Buffer.from(url.split(',')[1], 'base64'),
     );
   });
+  await mkdir('public/models', { recursive: true });
+  await page.exposeFunction('saveGeometry', (kind, url) => {
+    if (!/^[a-z]+$/.test(kind)) throw new Error('Invalid product id');
+    const bytes = Buffer.from(url.split(',')[1], 'base64');
+    if (bytes.toString('ascii', 0, 4) !== 'glTF')
+      throw new Error('Invalid model');
+    return writeFile(`public/models/${kind}.glb`, bytes);
+  });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
-  await page.evaluate(() => window.generate());
+  await page.evaluate((only) => {
+    window.productsOnly = only;
+    return window.generate();
+  }, process.argv.includes('--products'));
 } finally {
   await browser.close();
 }

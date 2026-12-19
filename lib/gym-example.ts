@@ -23,6 +23,7 @@ export const EXAMPLE_ZONES: readonly ExampleZone[] = [
       ['preacher', -3.5, 13.5],
       ['rack', -12, 9.5],
       ['smith', -7.5, 9.5],
+      ['tgpure', -3.5, 9.5],
     ],
   },
   {
@@ -49,6 +50,7 @@ export const EXAMPLE_ZONES: readonly ExampleZone[] = [
       ['legcurl', -4, 1],
       ['abductor', -12, -3.5],
       ['calf', -8, -3.5],
+      ['hslinear', -4, -3.5],
     ],
   },
   {
@@ -63,6 +65,8 @@ export const EXAMPLE_ZONES: readonly ExampleZone[] = [
       ['tbar', 8, 1],
       ['pullover', 12, 1],
       ['lateral', 12, -3.5],
+      ['hsincline', 4, -3.5],
+      ['hsrow', 8, -3.5],
     ],
   },
   {
@@ -89,6 +93,8 @@ export const EXAMPLE_ZONES: readonly ExampleZone[] = [
       ['rower', 9, -9],
       ['skierg', 13, -7.5],
       ['sled', 4, -11],
+      ['tgskillmill', 4, -15],
+      ['tgride', 6.5, -10],
     ],
   },
 ];

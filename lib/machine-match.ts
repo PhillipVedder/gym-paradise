@@ -47,10 +47,20 @@ export function matchLabel(text: string) {
   const clean = ' ' + normalise(text) + ' ';
   const brand =
     BRANDS.find((b) => clean.includes(' ' + normalise(b) + ' ')) || '';
-  const kinds = CATALOG.filter((e) =>
-    [e.name.toLowerCase(), ...(aliases[e.kind] || [])].some((a) =>
-      clean.includes(' ' + normalise(a) + ' '),
-    ),
+  const matches = CATALOG.filter(
+    (e) =>
+      e.product &&
+      (!brand || brand === e.product.maker) &&
+      e.product.labels.some((alias) =>
+        clean.includes(' ' + normalise(alias) + ' '),
+      ),
   );
-  return { brand, kinds: kinds.map((e) => e.kind) };
+  const kinds = CATALOG.filter(
+    (e) =>
+      !e.product &&
+      [e.name.toLowerCase(), ...(aliases[e.kind] || [])].some((a) =>
+        clean.includes(' ' + normalise(a) + ' '),
+      ),
+  );
+  return { brand, kinds: [...matches, ...kinds].map((e) => e.kind) };
 }

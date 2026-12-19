@@ -1206,3 +1206,150 @@ button svg {
     width: 32px;
   }
 }
+
+/* Product studies and their on-demand inspection camera. */
+.product-maker {
+  color: #c8acff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.equipment-card .product-maker {
+  font-size: 9px;
+  letter-spacing: 0.045em;
+  margin-top: 4px;
+}
+.inspect-model {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #e1d1fa;
+  background: radial-gradient(#1b1925af, transparent 70%);
+}
+.inspect-model:hover,
+.inspect-model:focus-visible {
+  background: #463455;
+  border-radius: 9px;
+}
+.filter optgroup {
+  background: var(--well);
+}
+.gym-dialog.product-viewer {
+  max-width: min(540px, 94vw) !important;
+  gap: 14px;
+}
+.product-viewer .product-maker {
+  font-size: 11px;
+}
+.product-stage {
+  position: relative;
+  height: clamp(220px, 40dvh, 395px);
+  border: 1px solid #ffffff13;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    #555467,
+    #31313f 55%,
+    #23232c 90%
+  );
+  border-radius: 14px;
+  overflow: hidden;
+}
+.product-stage::before {
+  position: absolute;
+  content: '';
+  inset: 69% 14% 11%;
+  background: radial-gradient(ellipse, #090910b3, transparent 72%);
+}
+.product-stage canvas {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 44px);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: grab;
+  touch-action: none;
+}
+.product-stage canvas:active {
+  cursor: grabbing;
+}
+.studio-camera,
+.product-stage output {
+  position: absolute;
+  display: flex;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ddd9ee;
+  font-size: 12px;
+}
+.studio-camera button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border-radius: 8px;
+}
+.studio-camera button:hover {
+  background: #ffffff14;
+}
+.product-size {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+.product-size > div {
+  text-align: center;
+}
+.product-size > div + div {
+  border-left: 1px solid var(--line);
+}
+.product-size dt {
+  font-size: 11px;
+  color: var(--quiet);
+}
+.product-size dd {
+  font-weight: 750;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.model-origin,
+.model-origin a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.model-origin {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: #b9b4c7;
+  font-size: 12px;
+}
+.model-origin a {
+  color: #d2b3ff;
+  font-weight: 650;
+}
+.product-viewer .primary-button {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .equipment-card .product-maker {
+    font-size: 8.5px;
+    margin: 0 0 2px;
+  }
+  .library-controls .filter {
+    max-width: 142px;
+  }
+  .product-viewer .product-stage {
+    height: clamp(195px, 37dvh, 345px);
+  }
+  .product-viewer {
+    gap: 12px;
+  }
+}

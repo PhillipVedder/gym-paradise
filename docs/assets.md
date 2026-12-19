@@ -1,6 +1,6 @@
 # Asset provenance
 
-All equipment is original procedural Babylon.js geometry created for this prototype. No third-party equipment assets are included.
+All equipment is original procedural Babylon.js geometry created for this prototype. No third-party equipment assets are included. The [six product studies](product-models.md) document source dimensions, external model research and the GLB export pipeline.
 
 `public/art/paradise-mural.png` was created using the built-in image generator for this project. Original concept artwork, not a supplied gym photograph.
 
@@ -17,7 +17,7 @@ Constraints: original characters only; no existing franchise characters; no text
 
 ## Catalogue and typography
 
-The 36 images in `public/equipment` are transparent WebP renders of the project's own procedural machines. The [catalogue generator](../scripts/render-catalogue.mjs) uses the same geometry factory as the editor and a separate studio camera. The interface uses self-hosted Manrope and Barlow Condensed. [Font licences](../THIRD_PARTY_NOTICES.md#fonts) are included with the project.
+The 42 images in `public/equipment` are transparent WebP renders of the project's own procedural machines. The [catalogue generator](../scripts/render-catalogue.mjs) uses the same geometry factory as the editor and a separate studio camera. The interface uses self-hosted Manrope and Barlow Condensed. [Font licences](../THIRD_PARTY_NOTICES.md#fonts) are included with the project.
 
 ## Studio reflections
 

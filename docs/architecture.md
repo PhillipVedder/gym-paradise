@@ -66,7 +66,7 @@ The demo proxy binds to `127.0.0.1`, checks Host/Origin and browser cross-site m
 - **Browser first:** one implementation covers laptop and phone interfaces. Physical iPhone performance still needs measurement; emulation is insufficient.
 - **Procedural equipment:** a broad catalogue without depending on unavailable commercial meshes. Shapes remain approximate; an exact brand name in a wishlist does not make the displayed model exact.
 - **Babylon.js:** scene graph, materials, picking, cameras and recording support provide a practical base. Pure calculations stay outside the rendering layer so they can be tested independently.
-- **Bounded scenes:** at most 40 placed pieces, capped pixel resolution, and selective shadows/reflections limit work. A room may be up to 500 m across without implying support for hundreds of machines.
+- **Bounded scenes:** at most 48 placed pieces, capped pixel resolution, and selective shadows/reflections limit work. A room may be up to 500 m across without implying support for hundreds of machines.
 - **Optional local inference:** no paid inference API is required. OCR and image models cost download time and memory, so manual selection stays available. No claim of exact SKU recognition is made.
 - **One rectangular room:** keeps placement and collision rules understandable. Arbitrary walls and multi-storey spaces need a different floor-plan model.
 - **Hosted runtime:** Vinext and Sites support the current deployment, but are an infrastructure dependency. The local production Worker allows review without an account; migrating hosting remains a separate task.

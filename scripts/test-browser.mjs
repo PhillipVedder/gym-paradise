@@ -42,7 +42,7 @@ try {
     const press = (name) => (phone ? button(name).tap() : button(name).click());
     const ready = async () => {
       await page.locator('.equipment-card:enabled').first().waitFor();
-      assert.equal(await page.locator('.equipment-card').count(), 36);
+      assert.equal(await page.locator('.equipment-card').count(), 42);
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
@@ -77,6 +77,25 @@ try {
       (await page.locator('.gym-name').innerText()).trim(),
       phone ? 'First design' : 'Slow network',
     );
+    const filter = page.getByLabel('Filter equipment');
+    await filter.selectOption('Hammer Strength');
+    assert.equal(await page.locator('.inspect-model').count(), 3);
+    await page.getByLabel('Search equipment').fill('linear');
+    assert.equal(await page.locator('.equipment-card').count(), 1);
+    await press('Inspect Linear Leg Press in 3D');
+    await page.locator('.product-stage[data-state=ready]').waitFor();
+    assert.match(await page.locator('.product-size').innerText(), /241 cm/);
+    await press('Rotate left');
+    await press('Reset model view');
+    await press('Preview on gym floor');
+    await page
+      .locator('.placement-toolbar', { hasText: 'Linear Leg Press' })
+      .waitFor();
+    await press('Cancel placement');
+    await page.getByLabel('Search equipment').fill('');
+    await filter.selectOption('Technogym');
+    assert.equal(await page.locator('.inspect-model').count(), 3);
+    await filter.selectOption('All equipment');
     await press('Favourite Power rack');
     await press('Favourites only');
     assert.equal(await page.locator('.equipment-card').count(), 1);
@@ -112,6 +131,15 @@ try {
       await page.locator('.scene-heading', { hasText: '0 pieces' }).waitFor();
     }
     if (!phone) await page.waitForTimeout(550);
+    await press('Inspect Iso-Lateral Incline Press in 3D');
+    await page.locator('.product-stage[data-state=ready]').waitFor();
+    await press('Preview on gym floor');
+    await press('Place');
+    await page
+      .locator('.selection-card', { hasText: 'Iso-Lateral Incline Press' })
+      .waitFor();
+    await press('Undo last change');
+    await page.locator('.scene-heading', { hasText: '0 pieces' }).waitFor();
     await press('Preview Power rack');
     await press('Rotate preview 90 degrees');
     await press('Place');
@@ -129,6 +157,18 @@ try {
     await page
       .locator('.save-state', { hasText: /^Saved$/ })
       .waitFor({ state: 'attached' });
+    if (phone) {
+      await press('Layouts');
+      await page.getByText('Paradise showcase', { exact: true }).click();
+      await press('Load example gym');
+      await page.locator('.scene-heading', { hasText: '44 pieces' }).waitFor();
+      await page
+        .locator('.save-state', { hasText: /^Saved$/ })
+        .waitFor({ state: 'attached' });
+      await page.reload();
+      await ready();
+      await page.locator('.scene-heading', { hasText: '44 pieces' }).waitFor();
+    }
     await page.close();
     console.log(`Passed ${width}px editor flow`);
   }

@@ -1,4 +1,9 @@
 import {
+  PRODUCTS,
+  type Product,
+  type ProductKind,
+} from './product-catalogue.ts';
+import {
   validateRoom,
   validateDesign,
   validColor,
@@ -6,6 +11,7 @@ import {
   type GymDesign,
 } from './gym-design.ts';
 export type EquipmentKind =
+  | ProductKind
   | 'boxingring'
   | 'punchbag'
   | 'plyobox'
@@ -58,6 +64,7 @@ export type Equipment = {
   depth: number;
   detail: string;
   tag: string;
+  product?: Product;
 };
 export type PlacedItem = {
   id: string;
@@ -82,8 +89,9 @@ export type GymLayout = {
   frame?: 'graphite' | 'silver' | 'red';
 };
 export const ROOM = { width: 22, depth: 26 };
-export const MAX_ITEMS = 40;
+export const MAX_ITEMS = 48;
 export const CATALOG: Equipment[] = [
+  ...PRODUCTS,
   {
     kind: 'boxingring',
     name: 'Boxing ring',

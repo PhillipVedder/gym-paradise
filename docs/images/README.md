@@ -7,4 +7,6 @@ Captured from the local Gym Paradise demo using its built-in After Hours layout.
 - `plan.jpg` shows the same room from above at 1440 × 960.
 - `mobile.jpg`: Chromium touch emulation at 390 × 844 CSS pixels, device scale 2.
 
+- `leg-press.png` and `skillmill.png` show the studio view in the running desktop app.
+
 These are actual application captures, not concept renders. No user-uploaded photos or private account data are shown. Capture the same preset again after material UI changes. The mobile image does not replace physical iPhone Safari testing. Asset attribution is recorded in [assets.md](../assets.md).

@@ -13,13 +13,26 @@ import {
 } from '@babylonjs/core';
 import { EQUIPMENT, type EquipmentKind } from './gym-data.ts';
 import { buildExtraEquipment } from './equipment-models.ts';
+import { machineParts, type Parts } from './machine-parts.ts';
+import { isProduct, type ProductKind } from './product-catalogue.ts';
+import { incline, row, legPress } from './hammer-strength.ts';
+import { skillmill, pureBench, ride } from './technogym.ts';
+
+const builders: Record<ProductKind, (p: Parts) => void> = {
+  hsincline: incline,
+  hsrow: row,
+  hslinear: legPress,
+  tgskillmill: skillmill,
+  tgpure: pureBench,
+  tgride: ride,
+};
 
 // Split each face into a small border and a flat centre, then project
 // the border onto a rounded box. All pads are merged by finish afterwards.
-function softenPad(mesh: Mesh) {
+function softenPad(mesh: Mesh, radius = 0.045) {
   const half = mesh.getBoundingInfo().boundingBox.extendSize;
-  const r = Math.min(0.045, half.x * 0.55, half.y * 0.55, half.z * 0.55);
-  if (r < 0.009) return;
+  const r = Math.min(radius, half.x * 0.55, half.y * 0.55, half.z * 0.55);
+  if (r < 0.002) return;
   const positions: number[] = [],
     normals: number[] = [],
     indices: number[] = [],
@@ -247,7 +260,15 @@ export function createMachineFactory(scene: Scene, shadows?: ShadowGenerator) {
         );
       b([0.09, 0.04, 0.12], [x, height * 0.5, z - 0.22], yellow);
     };
-    if (
+    if (isProduct(kind)) {
+      builders[kind](
+        machineParts(
+          root,
+          { steel, rubber, silver, plates, yellow },
+          softenPad,
+        ),
+      );
+    } else if (
       buildExtraEquipment(kind, {
         scene,
         root,
@@ -454,7 +475,15 @@ export function createMachineFactory(scene: Scene, shadows?: ShadowGenerator) {
       mesh.position.x -= (ext.min.x + ext.max.x) / 2;
       mesh.position.z -= (ext.min.z + ext.max.z) / 2;
     }
-    root.scaling.setAll(scale);
+    if (e.product) {
+      const dy = ext.max.y - ext.min.y;
+      // The Pure bench is posed below its fully raised height.
+      root.scaling.set(
+        e.width / dx,
+        kind === 'tgpure' ? 1 : e.product.height / dy,
+        e.depth / dz,
+      );
+    } else root.scaling.setAll(scale);
     return root;
   }
 

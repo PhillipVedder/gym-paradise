@@ -1,3 +1,4 @@
+import { GLTF2Export } from '@babylonjs/serializers/glTF/2.0/glTFSerializer.js';
 import {
   Engine,
   Scene,
@@ -49,7 +50,20 @@ async function generate() {
   cam.minZ = 0.02;
   const { equipment } = createMachineFactory(scene);
   for (const entry of CATALOG) {
-    const root = equipment(entry.kind, entry.kind, '#7a8191', '#392d4a');
+    if (window.productsOnly && !entry.product) continue;
+    cam.alpha =
+      entry.kind === 'tgride' ||
+      entry.kind === 'tgskillmill' ||
+      entry.kind === 'hslinear'
+        ? -0.52
+        : -0.95;
+    if (!entry.product) cam.alpha = -1;
+    const root = equipment(
+      entry.kind,
+      entry.kind,
+      entry.product ? '#636975' : '#7a8191',
+      entry.product ? '#231d2c' : '#392d4a',
+    );
     const ext = root.getHierarchyBoundingVectors(true);
     const dims = ext.max.subtract(ext.min);
     cam.setTarget(ext.min.add(ext.max).scale(0.5), false, false, true);
@@ -62,6 +76,19 @@ async function generate() {
     scene.render();
     scene.render();
     await window.saveModel(entry.kind, canvas.toDataURL('image/webp', 0.94));
+    if (entry.product) {
+      const output = await GLTF2Export.GLBAsync(scene, entry.kind, {
+        shouldExportNode: (node) => node === root || node.isDescendantOf(root),
+      });
+      const blob = output.files[entry.kind + '.glb'];
+      const reader = new FileReader();
+      const data = new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+      });
+      reader.readAsDataURL(blob);
+      await window.saveGeometry(entry.kind, await data);
+    }
     root.dispose();
   }
   engine.dispose();

@@ -22,7 +22,8 @@ Owning a private gym is a long-term ambition of mine. I wanted to put the machin
 
 ## What you can do
 
-- **Build** from 36 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
+- **Build** from 42 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
+- **Inspect** [six Hammer Strength and Technogym studies](docs/product-models.md) in 3D. Filter by brand, orbit each machine and check its dimensions before placing it.
 - **Style** the room with your own wall art, lighting, signage, mirrors, flooring, turf and machine finishes.
 - **Explore** at eye level with touch controls or a keyboard. Record a walk-through in landscape or vertical 9:16, review it and download or share it on supported devices.
 - **Collect** a real machine using a photo and model notes. Optional text recognition and image suggestions help match it with a similar model.
@@ -49,7 +50,7 @@ npm ci
 npm run demo
 ```
 
-Open **http://127.0.0.1:3000**. Choose **Layouts → Paradise showcase → Load example gym** to explore all 36 catalogue types in a 38-piece warehouse layout. Try dragging a machine from the library, change the lighting in Style, then switch to Explore.
+Open **http://127.0.0.1:3000**. Choose **Layouts → Paradise showcase → Load example gym** to explore all 42 catalogue types in a 44-piece warehouse layout. Try dragging a machine from the library, change the lighting in Style, then switch to Explore.
 
 The command builds the app, applies migrations to local emulated storage, and starts a local demo account. Saves stay in `.wrangler/demo`. Stop with Ctrl+C. See [development instructions](docs/development.md) for controls, troubleshooting, and the hosted authentication boundary.
 
