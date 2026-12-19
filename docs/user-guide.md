@@ -1,6 +1,16 @@
 # User guide
 
-## Room customisation update
+## Your first room
+
+New accounts open **After Hours**, a 33-piece gym with a violet training lane. Existing accounts open their last saved room. Select the name in the top bar to rename it.
+
+- Open **Equipment** and search by machine name, category or description. The heart on each card saves a favourite in this browser. Use the heart beside the filter to show favourites.
+- On a phone, swipe across the tray to browse. Tap the active tab again to hide it and give the room more space. On a laptop the same tabs sit on the left.
+- Select the dimensions above the room to open the room list. Select a machine there to centre the camera on it.
+- Choose **Layouts → Save copy** to keep the current arrangement. Each account has space for up to 12 copies alongside the working room. Changes to the working room leave copies alone. Opening a copy or template changes the working room. Undo restores the previous room during the session.
+- **Empty room** keeps the current finishes. **Starter gym** opens the earlier 15-piece layout.
+
+## Room customisation
 
 - Dimensions: width and length 6–500 m, height 3.5–10 m. Resizing never removes machines; invalid shrinks are rejected. Placement, walking and the camera use the current dimensions.
 - Four adjustable visual presets: After hours, Bright club, Orange iron and Electric blue.
@@ -15,14 +25,20 @@ The current room remains rectangular, with one mural, one mirror wall and one tu
 
 ## Example gym
 
-Choose **Example gym** in the equipment library, then **Load example gym**. Paradise showcase is a 32 × 36 m warehouse with all 36 catalogue types, 38 pieces including three benches, six training zones, a clear central walkway, a sled lane, purple lighting and a mirrored mural wall. The dialog includes a floor-plan preview and a portable example download. Loading uses normal layout history and cloud saves; Undo restores the previous layout during the session. Collection and workout data is preserved.
+Choose **Layouts → Paradise showcase → Load example gym**. Paradise showcase is a 32 × 36 m warehouse with all 36 catalogue types, 38 pieces including three benches, six training zones, a clear central walkway, a sled lane, purple lighting and a mirrored mural wall. The dialog includes a floor-plan preview and a portable example download. Loading uses normal layout history and cloud saves; Undo restores the previous layout during the session. Collection and workout data is preserved.
 
 ## Camera and placement controls
 
-- Build has visible Orbit and Pan tools. Pan moves the view without changing its angles. Two fingers pan/pinch on touch screens; right-drag, Shift-drag or Space-drag pans on a laptop. Scroll zooms toward the cursor; resizing the browser preserves the zoom. Reset view restores the room framing.
+- Use Orbit to rotate the room. Choose Plan for an overhead view with parallel edges. Drag empty floor to pan in Plan. Switch back to Orbit to restore the earlier perspective. Pan moves the view without changing its angles. Two fingers pan/pinch on touch screens; right-drag, Shift-drag or Space-drag pans on a laptop. Scroll zooms toward the cursor; resizing the browser preserves the zoom. Reset view restores the room framing.
 - Drag from the phone catalogue vertically; horizontal swipes continue to browse it. A green footprint marks valid placement, red marks overlaps or room boundaries. Drops outside the canvas discard a new preview; cancelled existing drags restore their original position.
 - Tap a card to preview, tap/drag on the floor to position, then Place. With the canvas focused, arrows move a preview by 0.5 m, R rotates, Enter places and Escape cancels.
 - Rendering uses corrected HiDPI scaling, filtered subtle floor textures, bounded render resolution and balanced lighting to reduce grain and shimmer.
+
+## Capture and share
+
+Open **Share** to take a photo of the current view or prepare a clean walkthrough. To capture a portrait video, enable **Frame walkthroughs in vertical 9:16** first. Record up to 60 seconds without audio. Stop recording to preview the clip. Choose Download, or Share to apps if the browser supports sending the file to another app. Check any personal signs or uploaded artwork visible in the scene.
+
+**Export layout** saves the current room as JSON without private photo references, collections or training records. It includes the room name and sign text. A **private account backup** includes the saved copies and your records. Restore it with Import layout on the original account to keep using uploaded images.
 
 ## Current experience
 

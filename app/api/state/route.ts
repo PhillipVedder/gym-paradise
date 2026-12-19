@@ -54,6 +54,7 @@ export async function PUT(request: Request) {
       );
     const mediaIds = [
       state.layout.muralId,
+      ...(state.layouts || []).map((entry) => entry.layout.muralId),
       ...state.collection.map((c) => c.photoId),
     ].filter((s): s is string => !!s);
     if (mediaIds.length) {

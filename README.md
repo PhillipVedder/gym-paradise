@@ -2,34 +2,31 @@
 
 # Gym Paradise
 
-**Design your dream gym. Step inside it. Make it yours.**
+**Design a private gym and walk through it in 3D.**
 
-A browser-based 3D gym builder for people who want to turn their dream training space into something they can explore.
+A phone and desktop editor built with TypeScript, React and Babylon.js.
 
 [![CI](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml/badge.svg)](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Babylon.js](https://img.shields.io/badge/3D-Babylon.js-BB464B)
 
-[Try locally](#try-it-locally) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Roadmap](docs/roadmap.md)
+[Try locally](#try-it-locally) · [Design review](docs/design.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Roadmap](docs/roadmap.md)
 
 </div>
 
-![Gym Paradise editor showing the complete equipment showcase](docs/images/build.jpg)
+![Gym Paradise editor showing the After Hours template](docs/images/build.jpg)
 
 ## Why I built this
 
-I'm a computer science graduate and a gym enthusiast. Owning a private gym is a long-term ambition; Gym Paradise lets me design and walk through that space now. The idea grew into an engineering project spanning interactive 3D graphics, touch controls, validated layout editing, private persistence, and browser-based machine recognition experiments.
-
-The aim is a space that feels personal: choose the equipment, arrange the room, set the lighting and wall art, then step inside for a first-person tour.
+Owning a private gym is a long-term ambition of mine. I wanted to put the machines I enjoy using in one room, stand at the entrance and see how it would feel to train there. That idea became a browser-based editor with two views of the same space.
 
 ## What you can do
 
-- **Build a gym:** choose from 36 equipment types, preview placements in 3D, rotate and move pieces, and undo changes. Placement checks prevent overlaps and out-of-bounds layouts.
-- **Make it yours:** edit room dimensions, wall and floor finishes, ceiling style, lighting, mirrors, murals, signs, turf, and machine colours.
-- **Explore and capture:** switch to first-person navigation, take screenshots, and record a tour where the browser supports it.
-- **Collect real-world inspiration:** save equipment photos, brand/model notes, and a wishlist linked to similar virtual machines. Optional OCR and image-category suggestions assist manual identification.
-- **Track training:** record sets, reps, load, units, and machine settings; compare records within the same machine, exercise, and unit.
-- **Save and export:** private account storage, recoverable browser drafts, conflict detection, and portable layouts that omit private photo references.
+- **Build** from 36 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
+- **Style** the room with your own wall art, lighting, signage, mirrors, flooring, turf and machine finishes.
+- **Explore** at eye level with touch controls or a keyboard. Record a walk-through in landscape or vertical 9:16, review it and download or share it on supported devices.
+- **Collect** a real machine using a photo and model notes. Optional text recognition and image suggestions help match it with a similar model.
+- **Train** by tapping a nearby machine to log your sets. Compare weight and reps for the same exercise and unit over time.
 
 <table>
 <tr>
@@ -39,11 +36,11 @@ The aim is a space that feels personal: choose the equipment, arrange the room, 
 <tr><td>First-person exploration</td><td>Phone-sized layout</td></tr>
 </table>
 
-Screenshots show the actual local application and its built-in showcase. The phone image is a Chromium touch emulation, not evidence of physical iPhone testing.
+Captured in the local demo with the After Hours layout. The phone view uses Chromium touch emulation. [See the overhead plan](docs/images/plan.jpg).
 
 ## Try it locally
 
-Use **Node.js 22.13+ within the 22.x release line** and npm. No paid API key, cloud account, or database installation is needed. Internet access is needed to install dependencies; optional recognition tools download models when requested.
+Use **Node.js 22.13+ within the 22.x release line** and npm. No paid API key, cloud account, or database installation is needed. You need internet access to install dependencies. Optional recognition tools download models on request.
 
 ```bash
 git clone https://github.com/PhillipVedder/gym-paradise.git
@@ -52,11 +49,11 @@ npm ci
 npm run demo
 ```
 
-Open **http://127.0.0.1:3000**. Choose **Example gym → Load example gym** to explore all 36 catalogue types in a 38-piece warehouse layout. Try dragging a machine from the library, change the lighting in Customise, then switch to Explore.
+Open **http://127.0.0.1:3000**. Choose **Layouts → Paradise showcase → Load example gym** to explore all 36 catalogue types in a 38-piece warehouse layout. Try dragging a machine from the library, change the lighting in Style, then switch to Explore.
 
 The command builds the app, applies migrations to local emulated storage, and starts a local demo account. Saves stay in `.wrangler/demo`. Stop with Ctrl+C. See [development instructions](docs/development.md) for controls, troubleshooting, and the hosted authentication boundary.
 
-**Status:** working prototype under active development. The hosted deployment is private; the local demo is the review path for this public source repository.
+The hosted app is private. The local demo lets reviewers run the full editor with isolated storage.
 
 ## Engineering highlights
 
@@ -96,4 +93,4 @@ Physical iPhone Safari testing, accessible alternatives to more canvas interacti
 
 Built by **[Phillip Vedder](https://github.com/PhillipVedder)** through iterative, AI-assisted development. This repository records the implementation, design decisions, tests, and remaining limitations.
 
-Original project code is published for review with **all rights reserved**; it is not MIT-licensed. Third-party components and assets retain their own licences. See [LICENSE](LICENSE).
+Original project code is published for review with **all rights reserved**. Third-party components and assets retain their own licences. See [LICENSE](LICENSE).

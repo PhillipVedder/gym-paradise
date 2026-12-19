@@ -6,7 +6,8 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 
 - [x] 36 equipment types and a complete example gym.
 - [x] 3D preview placement, overlap/bounds checks, rotate, trash, undo/redo.
-- [x] Orbit/pan build controls and first-person exploration.
+- [x] Orbit, pan, overhead planning and first-person exploration.
+- [x] Named layouts, equipment thumbnails, local favourites and vertical tour capture.
 - [x] Room dimensions, surfaces, lights, murals, mirrors, turf and equipment colours.
 - [x] Private state/media storage, conflict protection, recoverable drafts.
 - [x] Equipment photo collection, manual brand/model notes and optional recognition assistance.
@@ -16,7 +17,7 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 ## Next: validate the experience
 
 - [ ] Test on physical iPhones; measure a full showcase during prolonged exploration and capture.
-- [ ] Add repeatable browser interaction tests for placement, undo and touch navigation.
+- [x] Add repeatable desktop and touch browser tests for placement, undo and saved layouts.
 - [ ] Audit keyboard and screen-reader paths, especially canvas-only interactions.
 - [ ] Measure GPU costs and prioritise the highest-impact rendering improvements.
 - [ ] Test the local setup on Windows.
@@ -32,7 +33,7 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 ## Later: sharing and community
 
 - [ ] Public read-only gym links with explicit sharing/privacy choices.
-- [ ] Tour exports tuned for vertical social video.
+- [ ] Test portrait exports in social apps on physical devices.
 - [ ] Creator profiles and discovery, after public-content and storage requirements are defined.
 
 Automatic exact-machine recognition, a marketplace, multiplayer, and a mobile app-store release are not existing features. The current project does not imply partnerships with equipment manufacturers or referenced gyms.

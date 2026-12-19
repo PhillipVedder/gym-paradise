@@ -32,7 +32,9 @@ Desktop Chromium and phone-sized Chromium touch emulation have been used to insp
 - Orbit/pan, zoom, two-finger gestures, and room/art resizing.
 - Customisation dialogs, layout persistence and the mobile catalogue.
 
-Screenshots in the README are real application captures. These browser checks are manual/session validation; they are not currently a committed automated browser suite. CI's green check does not imply these checks ran on every commit.
+The [browser smoke test](../scripts/test-browser.mjs) exercises the production build with a separate temporary local account. It checks desktop dragging, touch placement, rotation, undo and redo, favourites, delayed saves, named copies, reloads and mode changes. See [development](development.md) for browser setup. Run `npm run test:browser` after `npm run build`. This is an optional local check outside the default CI workflow.
+
+Screenshots in the README are captures from the running app. Visual quality, native share sheets and video playback still need manual review.
 
 ## Physical iPhone verification still required
 

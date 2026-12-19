@@ -1,5 +1,5 @@
+import { CLUB_LAYOUT } from './club-layout.ts';
 import {
-  DEFAULT_LAYOUT,
   EQUIPMENT,
   validateLayout,
   type EquipmentKind,
@@ -27,13 +27,16 @@ export type WorkoutSet = {
   date: string;
   notes: string;
 };
+export const MAX_LAYOUTS = 12;
+export type SavedLayout = { id: string; layout: GymLayout; savedAt: string };
 export type GymState = {
+  layouts?: SavedLayout[];
   layout: GymLayout;
   collection: CollectionItem[];
   sets: WorkoutSet[];
 };
 export const initialState = (): GymState => ({
-  layout: structuredClone(DEFAULT_LAYOUT),
+  layout: structuredClone(CLUB_LAYOUT),
   collection: [],
   sets: [],
 });
@@ -97,9 +100,23 @@ export function validateState(value: unknown): GymState {
       createdAt,
     };
   });
-  for (const i of layout.items)
-    if (i.collectionId && !unique.has(i.collectionId))
-      throw new Error('A placed machine is missing its collection record.');
+  const savedIds = new Set<string>();
+  const drafts = v.layouts === undefined ? [] : v.layouts;
+  if (!Array.isArray(drafts) || drafts.length > MAX_LAYOUTS)
+    throw new Error('Remove an older layout before saving another.');
+  const layouts = drafts.map((raw) => {
+    const entry = obj(raw),
+      id = validId(entry.id),
+      savedAt = str(entry.savedAt, 40);
+    if (savedIds.has(id) || !Number.isFinite(Date.parse(savedAt)))
+      throw new Error('Invalid saved layout.');
+    savedIds.add(id);
+    return { id, savedAt, layout: validateLayout(entry.layout) };
+  });
+  for (const room of [layout, ...layouts.map((entry) => entry.layout)])
+    for (const i of room.items)
+      if (i.collectionId && !unique.has(i.collectionId))
+        throw new Error('A placed machine is missing its collection record.');
   unique.clear();
   const sets = v.sets.map((raw) => {
     const w = obj(raw),
@@ -137,7 +154,12 @@ export function validateState(value: unknown): GymState {
       notes: str(w.notes, 500, true),
     };
   });
-  const state = { layout, collection, sets };
+  const state = {
+    layout,
+    collection,
+    sets,
+    ...(layouts.length ? { layouts } : {}),
+  };
   if (new TextEncoder().encode(JSON.stringify(state)).byteLength > 1_900_000)
     throw new Error(
       'Your save is full. Export a private backup and remove older records before adding more.',

@@ -61,10 +61,19 @@ export function GymFeatures(p: Props) {
     <Dialog open={p.open} onOpenChange={p.onOpenChange}>
       <DialogContent className="gym-dialog feature-dialog">
         <DialogHeader>
-          <span className="eyebrow">YOUR PARADISE / PERSONAL SPACE</span>
-          <DialogTitle>Collect the dream. Track the work.</DialogTitle>
+          <DialogTitle>
+            {tab === 'collection'
+              ? 'Machine collection'
+              : tab === 'progress'
+                ? 'Training log'
+                : 'Gym research'}
+          </DialogTitle>
           <DialogDescription>
-            Your favourite real machines and the training that gets you there.
+            {tab === 'collection'
+              ? 'Keep the real machine on your wishlist and place a similar model in your gym.'
+              : tab === 'progress'
+                ? 'Log a set and compare it with your previous sessions.'
+                : 'Explore equipment and design references from real gyms.'}
           </DialogDescription>
         </DialogHeader>
         <Tabs
@@ -648,6 +657,7 @@ function Training(p: Props) {
       return {
         key: c ? `collection:${c.id}` : `placed:${i.id}`,
         name: c?.name || EQUIPMENT[i.kind].name,
+        archived: false,
       };
     })
     .filter((v, i, a) => a.findIndex((x) => x.key === v.key) === i);
@@ -655,7 +665,8 @@ function Training(p: Props) {
     if (!options.some((o) => o.key === s.machineKey))
       options.push({
         key: s.machineKey,
-        name: s.machineName + ' (archived placement)',
+        name: s.machineName,
+        archived: true,
       });
   const active = p.activeItem;
   const initial = active
@@ -738,6 +749,10 @@ function Training(p: Props) {
                 {options.map((o) => (
                   <option key={o.key} value={o.key}>
                     {o.name}
+                    {options.filter((v) => v.name === o.name).length > 1
+                      ? ` · ${options.filter((v) => v.name === o.name).indexOf(o) + 1}`
+                      : ''}
+                    {o.archived ? ' (archived)' : ''}
                   </option>
                 ))}
               </select>

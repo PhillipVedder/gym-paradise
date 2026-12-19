@@ -15,6 +15,10 @@ Color palette: deep purple and violet with cyan accents, charcoal black shadows,
 Lighting/mood: powerful, focused, energetic, visually readable at distance.
 Constraints: original characters only; no existing franchise characters; no text, lettering, logos, signatures, watermarks, UI, mockup, room perspective, gym scene, wall border, or frame. The deliverable is one finished raster artwork, not variations.
 
+## Catalogue and typography
+
+The 36 images in `public/equipment` are transparent WebP renders of the project's own procedural machines. The [catalogue generator](../scripts/render-catalogue.mjs) uses the same geometry factory as the editor and a separate studio camera. The interface uses self-hosted Manrope and Barlow Condensed. [Font licences](../THIRD_PARTY_NOTICES.md#fonts) are included with the project.
+
 ## Studio reflections
 
 `public/environments/studio.env`: BabylonJS Assets, https://github.com/BabylonJS/Assets/blob/master/environments/studio.env. CC BY 4.0; original license retained at `public/environments/LICENSE.txt`. File used unchanged for physically based material reflections; attribution also appears in the app Research tab. Downloaded 6 September 2026.

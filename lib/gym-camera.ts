@@ -6,7 +6,7 @@ import {
   Plane,
 } from '@babylonjs/core';
 import type { RoomSize } from './gym-design.ts';
-export type BuildTool = 'orbit' | 'pan';
+export type BuildTool = 'orbit' | 'pan' | 'plan';
 /** Babylon's scaling level is CSS pixels per rendered pixel, so HiDPI needs a value below one. */
 export function renderScaling(width: number, height: number, dpr: number) {
   const ratio = Math.max(
@@ -86,7 +86,7 @@ export function createBuildNavigation(
         x: e.clientX,
         y: e.clientY,
         pan:
-          tool === 'pan' ||
+          tool !== 'orbit' ||
           temporaryPan ||
           e.button === 1 ||
           e.button === 2 ||

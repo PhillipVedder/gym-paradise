@@ -17,7 +17,7 @@ npm run demo
 
 Open `http://127.0.0.1:3000`. The runner builds the app, applies tracked D1 migrations locally, starts a loopback Worker on an available port, and starts the demo proxy on port 3000. It does not create cloud resources or require credentials.
 
-Use **Example gym → Load example gym** for the full collection. Saves and uploaded demo images remain in `.wrangler/demo` across rebuilds and restarts. Browser drafts remain in local storage under the local account. This is one local review account; there is no account switcher or cloud synchronisation in demo mode.
+Use **Layouts → Paradise showcase → Load example gym** for the full collection. Saves and uploaded demo images remain in `.wrangler/demo` across rebuilds and restarts. Browser drafts remain in local storage under the local account. This is one local review account; there is no account switcher or cloud synchronisation in demo mode.
 
 Ctrl+C stops the proxy and Worker. If port 3000 is occupied, stop the process already using it before restarting; the runner deliberately does not terminate unrelated processes.
 
@@ -38,6 +38,13 @@ The UI uses the same storage wording as the hosted app; in this demo all D1/R2 o
 | `npm run format`   | Apply the shared Oxfmt formatting rules                                        |
 
 `npm run dev` and `npm run start` are low-level tools. Account APIs intentionally return 401 without the trusted gateway identity; use `npm run demo` to evaluate the whole app. The demo runs a production build without hot reload. After source changes, stop and restart it.
+
+## Browser checks and catalogue renders
+
+After installing dependencies, run `npx playwright install chromium` once. Alternatively, set `GYM_BROWSER_CHANNEL=chrome` to use an existing Chrome installation. The following commands run locally.
+
+- Run `npm run build` followed by `npm run test:browser` for the desktop and phone-sized smoke tests. They use a temporary database.
+- Run `npm run render:catalogue` after changing equipment geometry. It renders the same machine factory into transparent WebP thumbnails, using the bundled lighting environment. Inspect and commit the thumbnails alongside the model changes. Results may differ slightly between browser versions and GPUs.
 
 ## Storage and migrations
 

@@ -6,7 +6,7 @@ import {
   type Scene,
   type TransformNode,
 } from '@babylonjs/core';
-import type { EquipmentKind } from './gym-data';
+import type { EquipmentKind } from './gym-data.ts';
 type Helpers = {
   scene: Scene;
   root: TransformNode;

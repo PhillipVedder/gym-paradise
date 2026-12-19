@@ -98,3 +98,10 @@ test('catalogue capacity is bounded', () => {
     null,
   );
 });
+
+test('After Hours has a continuous entrance-to-mirror lane', async () => {
+  const { CLUB_LAYOUT } = await import('../lib/club-layout.ts');
+  const layout = validateLayout(CLUB_LAYOUT);
+  for (let z = -12; z < 12; z += 0.25)
+    assert.ok(walkable(1.7, z, layout.items));
+});

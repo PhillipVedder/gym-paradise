@@ -127,9 +127,42 @@ test('each selectable mirror clips against its own wall and excludes itself from
       if (side === 'none') assert.equal(texture.renderList.length, 0);
       else
         assert.ok(
-          texture.mirrorPlane.signedDistanceTo(new Vector3(0, 1.7, 0)) > 0,
+          texture.mirrorPlane.signedDistanceTo(new Vector3(0, 1.7, 0)) < 0,
+          'Babylon discards positive clip distances. The room centre must survive the mirror pass.',
         );
     }
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+
+test('orbit cuts away the near walls, plan clears every wall and Explore restores them', () => {
+  const { engine, scene, room } = fixture();
+  try {
+    room.update(DEFAULT_LAYOUT);
+    const visible = (side) =>
+      scene.meshes
+        .find((mesh) => mesh.material?.name === side + ' wall finish')
+        .isEnabled();
+    room.viewFrom(1, -1, false);
+    assert.ok(
+      visible('back') &&
+        !visible('front') &&
+        !visible('right') &&
+        visible('left'),
+    );
+    room.viewFrom(-1, 1, false);
+    assert.ok(
+      !visible('back') &&
+        visible('front') &&
+        visible('right') &&
+        !visible('left'),
+    );
+    room.viewFrom(1, 1, true);
+    assert.ok(['left', 'right', 'front', 'back'].every((s) => !visible(s)));
+    room.setMode('explore');
+    assert.ok(['left', 'right', 'front', 'back'].every(visible));
   } finally {
     scene.dispose();
     engine.dispose();

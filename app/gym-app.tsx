@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import {
   useCallback,
   useEffect,
@@ -28,7 +29,14 @@ import {
   Layers3,
   LoaderCircle,
   Minus,
-  Move,
+  CloudCheck,
+  ScanLine,
+  Scan,
+  Heart,
+  Box,
+  PanelLeftClose,
+  MousePointer2,
+  ChartNoAxesColumn,
   Paintbrush,
   Plus,
   Redo2,
@@ -41,7 +49,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LayoutLibrary } from '@/components/layout-library';
 import {
   Dialog,
   DialogContent,
@@ -54,6 +62,7 @@ import {
   MachineFinishDialog,
 } from '@/components/gym-customizer';
 import { roomSize } from '@/lib/gym-design';
+import { CLUB_LAYOUT } from '@/lib/club-layout';
 import { EXAMPLE_LAYOUT } from '@/lib/gym-example';
 import { GymExampleDialog } from '@/components/gym-example-dialog';
 import {
@@ -101,7 +110,7 @@ export default function GymApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null),
     api = useRef<GymSceneApi | null>(null);
   const [layout, setLayout] = useState<GymLayout>(() =>
-    structuredClone(DEFAULT_LAYOUT),
+    structuredClone(CLUB_LAYOUT),
   );
   const latest = useRef(layout);
   const [mode, setMode] = useState<Mode>('build');
@@ -136,8 +145,25 @@ export default function GymApp() {
     >('collection'),
     [inspectId, setInspectId] = useState<string | null>(null),
     [artBusy, setArtBusy] = useState(false);
+  const [captureFile, setCaptureFile] = useState<{
+    file: File;
+    url: string;
+  } | null>(null);
+  const media = captureFile?.file,
+    mediaUrl = captureFile?.url;
+  function setMedia(file: File | null) {
+    setCaptureFile(file ? { file, url: URL.createObjectURL(file) } : null);
+  }
+  useEffect(
+    () => () => {
+      if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+    },
+    [mediaUrl],
+  );
+  const [portrait, setPortrait] = useState(false);
   const [recording, setRecording] = useState(false),
     [recordSeconds, setRecordSeconds] = useState(0);
+  const pendingRecording = useRef(false);
   const recorder = useRef<MediaRecorder | null>(null),
     recordTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [shareOpen, setShareOpen] = useState(false),
@@ -169,6 +195,7 @@ export default function GymApp() {
     setSelected(null);
   });
   const saveStatus = storage.status;
+  const saveProblem = storage.loaded && storage.saveFailed;
   const persist = storage.persistLayout;
   const dataReady = useRef(false);
   useEffect(() => {
@@ -189,6 +216,12 @@ export default function GymApp() {
         return false;
       }
       if (JSON.stringify(next) === JSON.stringify(latest.current)) return true;
+      try {
+        persist(next);
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Could not save changes.');
+        return false;
+      }
       history.current.past = [
         ...history.current.past,
         structuredClone(latest.current),
@@ -196,7 +229,6 @@ export default function GymApp() {
       history.current.future = [];
       latest.current = next;
       setLayout(next);
-      persist(next);
       setHistorySize({ past: history.current.past.length, future: 0 });
       return true;
     },
@@ -310,7 +342,7 @@ export default function GymApp() {
   }, [mode]);
   useEffect(() => {
     api.current?.setBuildTool(buildTool);
-  }, [buildTool]);
+  }, [buildTool, ready]);
   useEffect(() => {
     if (!storage.loaded) api.current?.cancelPlacement();
   }, [storage.loaded]);
@@ -323,20 +355,81 @@ export default function GymApp() {
     const t = setTimeout(() => setNotice(''), 5000);
     return () => clearTimeout(t);
   }, [notice]);
+  const [collapsed, setCollapsed] = useState(false);
+  const [layoutsOpen, setLayoutsOpen] = useState(false);
+  const [likedOnly, setLikedOnly] = useState(false);
+  const [liked, setLiked] = useState<string[]>([]);
   useEffect(() => {
-    if (!cleanView) return;
-    const escape = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') setCleanView(false);
+    // Hydrate device-only preferences after the server-rendered view is mounted.
+    function readFavourites() {
+      try {
+        const values: unknown = JSON.parse(
+          localStorage.getItem('gp-stars') || '[]',
+        );
+        if (Array.isArray(values))
+          setLiked(values.filter((v): v is string => typeof v === 'string'));
+      } catch {
+        /* Storage is optional. */
+      }
+    }
+    const frame = requestAnimationFrame(readFavourites);
+    window.addEventListener('storage', readFavourites);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('storage', readFavourites);
     };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [cleanView]);
+  }, []);
+  function favourite(kind: string) {
+    const next = liked.includes(kind)
+      ? liked.filter((k) => k !== kind)
+      : [...liked, kind];
+    setLiked(next);
+    try {
+      localStorage.setItem('gp-stars', JSON.stringify(next));
+    } catch {
+      notify('Favourites are available for this session only.');
+    }
+  }
+  function toggleLibrary(next: typeof panel) {
+    api.current?.cancelPlacement();
+    setCollapsed(next === panel && !collapsed);
+    setPanel(next);
+    setCustomizerExpanded(false);
+  }
+  function loadRoom(next: GymLayout) {
+    api.current?.cancelPlacement();
+    if (!commit(structuredClone(next))) return;
+    setSelected(null);
+    setMode('build');
+    setCeilingVisible(false);
+    api.current?.setCeilingVisible(false);
+    setLayoutsOpen(false);
+    setExampleOpen(false);
+    setBuildTool('orbit');
+    requestAnimationFrame(() => api.current?.resetView());
+    notify('Layout opened. Undo to return to your previous room.');
+  }
+  const priority = [
+    'rack',
+    'bench',
+    'cable',
+    'legpress',
+    'dumbbells',
+    'treadmill',
+    'smith',
+    'chest',
+  ];
+  const rank = (kind: string) =>
+    priority.includes(kind) ? priority.indexOf(kind) : priority.length;
   const item = layout.items.find((i) => i.id === selected);
   const visible = CATALOG.filter(
     (e) =>
+      (!likedOnly || liked.includes(e.kind)) &&
       (category === 'All equipment' || e.category === category) &&
-      `${e.name} ${e.detail}`.toLowerCase().includes(search.toLowerCase()),
-  );
+      `${e.name} ${e.detail} ${e.tag} ${e.category} ${e.kind}`
+        .toLowerCase()
+        .includes(search.trim().toLowerCase()),
+  ).sort((a, b) => rank(a.kind) - rank(b.kind));
   function add(
     kind: EquipmentKind,
     collectionId?: string,
@@ -451,6 +544,7 @@ export default function GymApp() {
     notify('Equipment removed. Use Undo to bring it back.');
   }
   function undo() {
+    api.current?.cancelPlacement();
     const previous = history.current.past.pop();
     if (!previous) return;
     history.current.future.push(structuredClone(latest.current));
@@ -464,6 +558,7 @@ export default function GymApp() {
     });
   }
   function redo() {
+    api.current?.cancelPlacement();
     const next = history.current.future.pop();
     if (!next) return;
     history.current.past.push(structuredClone(latest.current));
@@ -476,6 +571,35 @@ export default function GymApp() {
       future: history.current.future.length,
     });
   }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        document.querySelector('[role="dialog"]') ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.matches('input,select,textarea')))
+      )
+        return;
+      if (e.code === 'Escape') {
+        pendingRecording.current = false;
+        if (recorder.current?.state === 'recording') recorder.current.stop();
+        setCleanView(false);
+        setSelected(null);
+      }
+      if (
+        mode === 'build' &&
+        storage.loaded &&
+        (e.metaKey || e.ctrlKey) &&
+        e.code === 'KeyZ'
+      ) {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  });
   async function readImport(file?: File) {
     if (!file) return;
     try {
@@ -486,6 +610,7 @@ export default function GymApp() {
         const draft = validateState(value);
         const required = [
           draft.layout.muralId,
+          ...(draft.layouts || []).map((entry) => entry.layout.muralId),
           ...draft.collection.map((c) => c.photoId),
         ].filter(Boolean);
         if (required.length) {
@@ -500,7 +625,7 @@ export default function GymApp() {
             );
         }
         setPrivateImport(draft);
-      } else setImportDraft(validateLayout(value));
+      } else setImportDraft(portableLayout(validateLayout(value)));
     } catch (err) {
       notify(
         err instanceof Error ? err.message : 'This layout could not be opened.',
@@ -524,8 +649,12 @@ export default function GymApp() {
     try {
       const blob = await api.current?.capture();
       if (!blob) throw new Error();
-      download(blob, 'my-dream-gym.png');
-      notify('Gym photo saved. On iPhone, check Downloads in Files.');
+      setShareOpen(false);
+      setMedia(
+        new File([blob], 'my-dream-gym.png', {
+          type: blob.type || 'image/png',
+        }),
+      );
     } catch {
       notify(
         'Could not save a photo. You can use your device screenshot instead.',
@@ -542,7 +671,7 @@ export default function GymApp() {
     notify('Walk through your gym. Use Record tour to save a video.');
   }
   async function startRecording() {
-    if (!canvasRef.current || recording) return;
+    if (!canvasRef.current || recording || pendingRecording.current) return;
     if (
       !canvasRef.current.captureStream ||
       typeof MediaRecorder === 'undefined'
@@ -564,6 +693,17 @@ export default function GymApp() {
     }
     let stream: MediaStream | null = null;
     try {
+      pendingRecording.current = true;
+      // Resize to the tour aspect ratio before the encoder takes its first frame.
+      setShareOpen(false);
+      setSelected(null);
+      setMode('explore');
+      setCleanView(true);
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      if (!canvasRef.current || !pendingRecording.current) return;
+      pendingRecording.current = false;
       stream = canvasRef.current.captureStream(30);
       const r = new MediaRecorder(stream, {
           mimeType: mime,
@@ -579,21 +719,23 @@ export default function GymApp() {
         if (recordTimer.current) clearInterval(recordTimer.current);
         setRecording(false);
         recorder.current = null;
+        if (!chunks.length)
+          notify('No frames were recorded. Try recording a longer tour.');
         if (chunks.length) {
-          download(
-            new Blob(chunks, { type: mime }),
-            `my-dream-gym-tour.${mime.includes('mp4') ? 'mp4' : 'webm'}`,
+          setMedia(
+            new File(
+              chunks,
+              `my-dream-gym-tour.${mime.includes('mp4') ? 'mp4' : 'webm'}`,
+              { type: mime.split(';')[0] },
+            ),
           );
-          notify('Tour video saved. On iPhone, check Downloads in Files.');
+          setCleanView(false);
         }
       };
       r.onerror = () => {
         notify('Recording stopped. Try your device screen recorder.');
         if (r.state !== 'inactive') r.stop();
       };
-      setShareOpen(false);
-      setMode('explore');
-      setCleanView(true);
       setRecordSeconds(0);
       setRecording(true);
       r.start(1000);
@@ -604,6 +746,7 @@ export default function GymApp() {
         if (seconds >= 60 && r.state === 'recording') r.stop();
       }, 1000);
     } catch {
+      pendingRecording.current = false;
       stream?.getTracks().forEach((t) => t.stop());
       recorder.current = null;
       setRecording(false);
@@ -687,7 +830,7 @@ export default function GymApp() {
   );
   return (
     <main
-      className={`gym-shell ${mode} ${customizerExpanded ? 'customizer-expanded' : ''} ${cleanView ? 'clean-view' : ''}`}
+      className={`gym-shell ${portrait ? 'portrait' : ''} ${mode} ${collapsed ? 'collapsed' : ''} ${customizerExpanded ? 'customizer-expanded' : ''} ${cleanView ? 'clean-view' : ''}`}
     >
       <MachineFinishDialog
         item={item}
@@ -697,199 +840,225 @@ export default function GymApp() {
         onOpenChange={setFinishOpen}
       />
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-symbol">
-            <Dumbbell size={22} />
-          </span>
-          <strong>
-            GYM<span>PARADISE</span>
-          </strong>
-          <span className="prototype-badge">EARLY ACCESS</span>
+        <div className="identity">
+          <div className="brand">
+            <Image
+              unoptimized
+              alt=""
+              src="/favicon.svg"
+              width={34}
+              height={34}
+            />
+            <strong>
+              GYM<span>PARADISE</span>
+            </strong>
+          </div>
+          <button
+            className="gym-name"
+            onClick={() => {
+              setDraftName(layout.name);
+              setRenameOpen(true);
+            }}
+            aria-label={`Rename ${layout.name}`}
+          >
+            <span>{layout.name}</span>
+            <ChevronDown size={14} />
+          </button>
         </div>
-        <button
-          className="gym-name"
-          onClick={() => {
-            setDraftName(layout.name);
-            setRenameOpen(true);
-          }}
-          aria-label={`Rename ${layout.name}`}
-        >
-          {layout.name}
-          <ChevronDown size={14} />
-        </button>
+        {modeControls}
         <div className="top-actions">
-          <span className="save-state">
-            <span />
-            {saveStatus}
+          <span className="save-state" title={saveStatus}>
+            <CloudCheck size={17} />
+            {saveStatus === 'Saved to your account' ? 'Saved' : saveStatus}
           </span>
           <button
             className="icon-button help-top"
-            onClick={() => setHelpOpen(true)}
             aria-label="Controls and help"
+            onClick={() => setHelpOpen(true)}
           >
-            <CircleHelp size={19} />
+            <CircleHelp size={20} />
           </button>
-          <button className="share-button" onClick={() => setShareOpen(true)}>
-            <Share2 size={16} />
-            <span>Share gym</span>
+          <button
+            className="share-button"
+            aria-label="Share gym"
+            onClick={() => setShareOpen(true)}
+          >
+            <Share2 size={17} />
+            <span>Share</span>
           </button>
         </div>
       </header>
       <div className="workspace">
+        <nav className="tool-rail" aria-label="Studio tools">
+          <button
+            aria-pressed={!collapsed && panel === 'equipment'}
+            onClick={() => toggleLibrary('equipment')}
+          >
+            <Dumbbell />
+            Equipment
+          </button>
+          <button
+            aria-pressed={!collapsed && panel === 'style'}
+            onClick={() => toggleLibrary('style')}
+          >
+            <Paintbrush />
+            Style
+          </button>
+          <button
+            onClick={() => setLayoutsOpen(true)}
+            disabled={!ready || !storage.loaded}
+          >
+            <Layers3 />
+            Layouts
+          </button>
+          <button
+            onClick={() => openFeatures('collection')}
+            disabled={!storage.loaded}
+          >
+            <ScanLine />
+            Collect
+          </button>
+          <button
+            onClick={() => openFeatures('progress')}
+            disabled={!storage.loaded}
+          >
+            <ChartNoAxesColumn />
+            Training
+          </button>
+          <button className="help-nav" onClick={() => setHelpOpen(true)}>
+            <CircleHelp />
+            Help
+          </button>
+        </nav>
         <aside className="library" aria-label="Gym customisation">
           <div className="library-heading">
-            <span className="eyebrow">MAKE ROOM FOR YOUR AMBITION</span>
-            <h1>Your gym. Your rules.</h1>
-            <p>Build a place that feels like you.</p>
-          </div>
-          <div className="personal-tools">
+            <h1>{panel === 'equipment' ? 'Equipment' : 'Room style'}</h1>
             <button
-              onClick={() => openFeatures('collection')}
-              disabled={!storage.loaded}
+              className="icon-button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Collapse panel"
             >
-              <Camera size={16} />
-              Collect a machine
-            </button>
-            <button
-              onClick={() => openFeatures('progress')}
-              disabled={!storage.loaded}
-            >
-              <Dumbbell size={16} />
-              Training
+              <PanelLeftClose size={18} />
             </button>
           </div>
-          <Tabs
-            value={panel}
-            onValueChange={(value) => {
-              api.current?.cancelPlacement();
-              setPanel(value as 'equipment' | 'style');
-              setCustomizerExpanded(false);
-            }}
-            className="library-tabs"
-          >
-            <TabsList className="library-tab-list">
-              <TabsTrigger value="equipment">
-                <Dumbbell size={16} />
-                Equipment
-              </TabsTrigger>
-              <TabsTrigger value="style">
-                <Paintbrush size={16} />
-                Customise
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
           {panel === 'equipment' ? (
             <>
-              <button
-                className="example-launch"
-                onClick={() => {
-                  api.current?.cancelPlacement();
-                  setExampleOpen(true);
-                }}
-              >
-                <Grid2X2 size={17} />
-                <span>Example gym</span>
-                <small>All {CATALOG.length} types</small>
-                <ArrowUpRight size={16} />
-              </button>
-              <label className="search-field">
-                <Search size={17} />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Find your next favourite"
-                  aria-label="Search equipment"
-                />
-              </label>
-              <fieldset
-                className="category-pills"
-                aria-label="Equipment categories"
-              >
-                {categories.map((c) => (
-                  <button
-                    key={c}
-                    className={category === c ? 'chosen' : ''}
-                    onClick={() => setCategory(c)}
-                    aria-pressed={category === c}
+              <div className="library-controls">
+                <label className="search-field">
+                  <Search size={17} />
+                  <input
+                    type="search"
+                    placeholder="Search machines"
+                    aria-label="Search equipment"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </label>
+                <label className="filter">
+                  <select
+                    aria-label="Filter equipment"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value as Category)}
                   >
-                    {c}
-                  </button>
-                ))}
-              </fieldset>
-              <div className="catalogue-label">
-                <span>{visible.length} pieces to make it yours</span>
-                <button onClick={() => openFeatures('research')}>
-                  Research ↗
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c === 'All equipment' ? 'All types' : c}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} />
+                </label>
+                <span className="results">
+                  {visible.length} {visible.length === 1 ? 'item' : 'items'}
+                </span>
+                <button
+                  aria-label="Favourites only"
+                  title="Favourites only"
+                  className="icon-button"
+                  aria-pressed={likedOnly}
+                  onClick={() => setLikedOnly(!likedOnly)}
+                >
+                  <Heart size={17} fill={likedOnly ? 'currentColor' : 'none'} />
                 </button>
               </div>
-              <p id="placement-instructions" className="placement-instructions">
-                Drag a piece into your gym, or tap to preview and place.
-              </p>
-              <div className="equipment-list">
+              <div
+                className="equipment-list"
+                key={category + search + likedOnly}
+              >
                 {visible.map((e) => (
-                  <button
+                  <div
+                    className={`part ${placement?.item.kind === e.kind || item?.kind === e.kind ? 'is-selected' : ''}`}
                     key={e.kind}
-                    className={`equipment-card ${item?.kind === e.kind ? 'selected-kind' : ''}`}
-                    onPointerDown={(event) => catalogueDown(event, e.kind)}
-                    onPointerMove={catalogueMove}
-                    onPointerUp={catalogueUp}
-                    onPointerCancel={catalogueCancel}
-                    onClick={() => {
-                      if (performance.now() >= suppressClickUntil.current)
-                        add(e.kind);
-                    }}
-                    disabled={
-                      !ready ||
-                      !storage.loaded ||
-                      layout.items.length >= MAX_ITEMS
-                    }
-                    aria-label={`Preview ${e.name}`}
-                    aria-describedby="placement-instructions"
                   >
-                    <div className={`equipment-icon kind-${e.kind}`}>
-                      <Dumbbell size={28} strokeWidth={1.1} />
-                      <span>
-                        {String(
-                          CATALOG.findIndex((x) => x.kind === e.kind) + 1,
-                        ).padStart(2, '0')}
-                      </span>
-                    </div>
-                    <div className="equipment-copy">
-                      <span className="equipment-tag">{e.tag}</span>
+                    <button
+                      className="equipment-card"
+                      onPointerDown={(event) => catalogueDown(event, e.kind)}
+                      onPointerMove={catalogueMove}
+                      onPointerUp={catalogueUp}
+                      onPointerCancel={catalogueCancel}
+                      onClick={() => {
+                        if (performance.now() >= suppressClickUntil.current)
+                          add(e.kind);
+                      }}
+                      disabled={
+                        !ready ||
+                        !storage.loaded ||
+                        layout.items.length >= MAX_ITEMS
+                      }
+                      aria-label={`Preview ${e.name}`}
+                      aria-describedby="placement-instructions"
+                    >
+                      <Image
+                        unoptimized
+                        width={480}
+                        height={320}
+                        src={`/equipment/${e.kind}.webp`}
+                        draggable={false}
+                        alt=""
+                      />
                       <strong>{e.name}</strong>
-                      <span className="equipment-detail">{e.detail}</span>
-                    </div>
-                    <span className="add-piece">
-                      <Plus size={17} />
-                    </span>
-                  </button>
+                      <small>
+                        {e.width} × {e.depth} m
+                      </small>
+                      <span className="add-piece">
+                        <Plus size={15} strokeWidth={2.4} />
+                      </span>
+                    </button>
+                    <button
+                      className="favourite"
+                      aria-label={`Favourite ${e.name}`}
+                      aria-pressed={liked.includes(e.kind)}
+                      onClick={() => favourite(e.kind)}
+                    >
+                      <Heart
+                        size={15}
+                        fill={liked.includes(e.kind) ? 'currentColor' : 'none'}
+                      />
+                    </button>
+                  </div>
                 ))}
                 {!visible.length && (
                   <div className="empty-search">
-                    <Search />
-                    <strong>No equipment found</strong>
-                    <p>Try “bench”, “cable”, or “press”.</p>
+                    {likedOnly
+                      ? 'No matching favourites'
+                      : 'No matching equipment'}
                     <button
                       onClick={() => {
                         setSearch('');
                         setCategory('All equipment');
+                        setLikedOnly(false);
                       }}
                     >
-                      Clear search
+                      Show all equipment
                     </button>
                   </div>
                 )}
               </div>
-              <div className="library-footnote">
-                <Layers3 size={15} />
-                <p>
-                  {CATALOG.length} original approximate models.
-                  <br />
-                  <button onClick={() => openFeatures('research')}>
-                    Inspired by real gym research ↗
-                  </button>
-                </p>
+              <div className="panel-tip" id="placement-instructions">
+                <MousePointer2 size={15} />
+                {layout.items.length >= MAX_ITEMS
+                  ? 'Room full. Remove a piece to add more.'
+                  : 'Drag to the floor or tap to preview'}
               </div>
             </>
           ) : (
@@ -941,77 +1110,95 @@ export default function GymApp() {
               <button onClick={() => location.reload()}>Try again</button>
             </div>
           )}
+
           <div className="scene-top">
-            <div className="scene-heading">
-              <span className="eyebrow">YOUR GYM</span>
-              <span>
-                {roomSize(layout).width} × {roomSize(layout).depth} m{' '}
-                <span className="dot-separator">·</span> {layout.items.length}{' '}
-                pieces
-              </span>
-            </div>
-            {modeControls}
-            <div className="scene-tools">
+            <button
+              className="scene-heading"
+              aria-label="Room list and controls"
+              onClick={() => setHelpOpen(true)}
+            >
+              <Box size={16} />
+              {roomSize(layout).width} × {roomSize(layout).depth} m <i />
+              {layout.items.length} pieces
+              <ChevronDown size={14} />
+            </button>
+            {mode === 'build' ? (
+              <>
+                <div className="scene-tools">
+                  <button
+                    className="icon-button"
+                    aria-label="Undo last change"
+                    onClick={undo}
+                    disabled={!storage.loaded || !historySize.past}
+                  >
+                    <Undo2 size={18} />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label="Redo last change"
+                    onClick={redo}
+                    disabled={!storage.loaded || !historySize.future}
+                  >
+                    <Redo2 size={18} />
+                  </button>
+                  <span className="tool-separator" />
+                  <button
+                    className="icon-button"
+                    aria-label="Reset camera view"
+                    onClick={() => api.current?.resetView()}
+                  >
+                    <Expand size={18} />
+                  </button>
+                </div>
+              </>
+            ) : (
               <button
-                className="icon-button"
-                aria-label="Undo last change"
-                onClick={undo}
-                disabled={!storage.loaded || !historySize.past}
+                className="training-shortcut"
+                onClick={() => openFeatures('progress')}
               >
-                <Undo2 size={18} />
+                <Dumbbell size={17} />
+                Training log
               </button>
-              <button
-                className="icon-button"
-                aria-label="Redo last change"
-                onClick={redo}
-                disabled={!storage.loaded || !historySize.future}
-              >
-                <Redo2 size={18} />
-              </button>
+            )}
+          </div>
+          {mode === 'build' && !placement && !draggingItem && !item && (
+            <fieldset className="camera-tools" aria-label="Camera controls">
+              {(
+                [
+                  ['orbit', Orbit, 'Orbit'],
+                  ['pan', Hand, 'Pan'],
+                  ['plan', Scan, 'Plan'],
+                ] as const
+              ).map(([tool, Icon, name]) => (
+                <button
+                  key={tool}
+                  aria-pressed={buildTool === tool}
+                  onClick={() => {
+                    setBuildTool(tool);
+                    if (tool === 'plan') {
+                      setCeilingVisible(false);
+                      api.current?.setCeilingVisible(false);
+                    }
+                  }}
+                >
+                  <Icon size={17} />
+                  {name}
+                </button>
+              ))}
               <span className="tool-separator" />
               <button
                 className="icon-button"
-                aria-label="Reset camera view"
-                onClick={() => api.current?.resetView()}
+                onClick={() => api.current?.zoom(-3)}
+                aria-label="Zoom in"
               >
-                <Expand size={18} />
-              </button>
-            </div>
-          </div>
-          <div className="view-label">
-            <span className="live-dot" />
-            {mode === 'build'
-              ? 'BUILD YOUR PARADISE'
-              : 'STEP INSIDE YOUR PARADISE'}
-          </div>
-          {mode === 'explore' && !cleanView && (
-            <button
-              className="training-shortcut"
-              onClick={() => openFeatures('progress')}
-            >
-              Training log <Dumbbell size={16} />
-            </button>
-          )}
-          {mode === 'build' && (
-            <fieldset
-              className="camera-tools"
-              aria-label="Build camera controls"
-            >
-              <button
-                className={buildTool === 'orbit' ? 'active' : ''}
-                aria-pressed={buildTool === 'orbit'}
-                onClick={() => setBuildTool('orbit')}
-              >
-                <Orbit size={16} />
-                Orbit
+                <Plus size={18} />
               </button>
               <button
-                className={buildTool === 'pan' ? 'active' : ''}
-                aria-pressed={buildTool === 'pan'}
-                onClick={() => setBuildTool('pan')}
+                className="icon-button"
+                onClick={() => api.current?.zoom(3)}
+                aria-label="Zoom out"
               >
-                <Hand size={16} />
-                Pan
+                <Minus size={18} />
               </button>
             </fieldset>
           )}
@@ -1064,24 +1251,6 @@ export default function GymApp() {
               <Trash2 size={22} />
               <span>{placement ? 'Drop to discard' : 'Drop to delete'}</span>
             </button>
-          )}
-          {mode === 'build' && (
-            <div className="zoom-controls">
-              <button
-                className="icon-button"
-                onClick={() => api.current?.zoom(-3)}
-                aria-label="Zoom in"
-              >
-                <Plus size={18} />
-              </button>
-              <button
-                className="icon-button"
-                onClick={() => api.current?.zoom(3)}
-                aria-label="Zoom out"
-              >
-                <Minus size={18} />
-              </button>
-            </div>
           )}
           {mode === 'build' && item && !placement && !draggingItem && (
             <div className="selection-card">
@@ -1204,54 +1373,11 @@ export default function GymApp() {
               </button>
             </>
           )}
-          <div className="scene-bottom">
-            <span className="controls-hint">
-              <Move size={15} />
-              {mode === 'build' ? (
-                <>
-                  <span className="desktop-hint">
-                    Orbit / Pan · right-drag or Space-drag to pan · scroll to
-                    zoom
-                  </span>
-                  <span className="mobile-hint">
-                    Orbit / Pan · two fingers to pan and zoom
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="desktop-hint">
-                    W A S D to walk · drag to look around
-                  </span>
-                  <span className="mobile-hint">
-                    Thumbstick to walk · swipe to look
-                  </span>
-                </>
-              )}
-            </span>
-            <button
-              className="enter-gym"
-              onClick={() =>
-                mode === 'build' ? setMode('explore') : setShareOpen(true)
-              }
-            >
-              {mode === 'build' ? (
-                <>
-                  <Footprints size={17} />
-                  Step inside
-                  <ArrowUpRight size={17} />
-                </>
-              ) : (
-                <>
-                  <Camera size={17} />
-                  Share your view
-                </>
-              )}
-            </button>
-          </div>
           {cleanView && (
             <button
               className="exit-tour"
               onClick={() => {
+                pendingRecording.current = false;
                 if (recording) recorder.current?.stop();
                 setCleanView(false);
               }}
@@ -1273,6 +1399,13 @@ export default function GymApp() {
           )}
         </section>
       </div>
+      {saveProblem && (
+        <output className="sync-banner">
+          <span>{saveStatus}</span>
+          <button onClick={() => void storage.flush()}>Retry save</button>
+          <button onClick={() => setShareOpen(true)}>Backup options</button>
+        </output>
+      )}
       {(!storage.loaded || storage.conflict || storage.draft) && (
         <output className="sync-banner">
           <span>{storage.status}</span>
@@ -1310,19 +1443,6 @@ export default function GymApp() {
           )}
         </output>
       )}
-      <footer className="statusbar">
-        <span>
-          <span className="live-dot" />
-          {storage.status}
-        </span>
-        <div>
-          <button onClick={() => openFeatures('collection')}>
-            My collection
-          </button>
-          <button onClick={() => setHelpOpen(true)}>Room list</button>
-          <span>PROTOTYPE 02</span>
-        </div>
-      </footer>
       {notice && (
         <output className="toast" aria-live="polite">
           <CheckCheck size={18} />
@@ -1343,13 +1463,73 @@ export default function GymApp() {
         aria-label="Import gym layout file"
         onChange={(e) => readImport(e.target.files?.[0])}
       />
+      <Dialog
+        open={!!media}
+        onOpenChange={(open) => {
+          if (!open) setMedia(null);
+        }}
+      >
+        <DialogContent className="gym-dialog capture-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              {media?.type.startsWith('video')
+                ? 'Your gym tour'
+                : 'Your gym photo'}
+            </DialogTitle>
+            <DialogDescription>
+              Check the view before sharing. Uploaded wall art and signs are
+              visible in the capture.
+            </DialogDescription>
+          </DialogHeader>
+          {media &&
+            mediaUrl &&
+            (media.type.startsWith('video') ? (
+              <video playsInline muted controls src={mediaUrl} />
+            ) : (
+              <Image
+                unoptimized
+                alt="Preview of your gym"
+                src={mediaUrl}
+                width={1280}
+                height={720}
+              />
+            ))}
+          {media &&
+            typeof navigator !== 'undefined' &&
+            navigator.canShare?.({ files: [media] }) && (
+              <button
+                className="primary-button"
+                onClick={async () => {
+                  try {
+                    await navigator.share({
+                      files: [media],
+                      title: layout.name,
+                    });
+                  } catch (err) {
+                    if (!(err instanceof Error && err.name === 'AbortError'))
+                      notify('Could not share. Download a copy instead.');
+                  }
+                }}
+              >
+                Share to apps
+              </button>
+            )}
+          <button
+            className="dialog-option"
+            onClick={() => media && download(media, media.name)}
+          >
+            <Download size={18} />
+            Download {media?.type.startsWith('video') ? 'video' : 'photo'}
+          </button>
+        </DialogContent>
+      </Dialog>
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="gym-dialog">
           <DialogHeader>
             <span className="dialog-icon">
               <Share2 />
             </span>
-            <DialogTitle>Make your dream gym seen.</DialogTitle>
+            <DialogTitle>Share your gym</DialogTitle>
             <DialogDescription>
               Take a photo, record a walkthrough, or bring your layout to
               another device.
@@ -1362,11 +1542,19 @@ export default function GymApp() {
           >
             <Camera />
             <span>
-              <strong>Save a gym photo</strong>
+              <strong>Take a gym photo</strong>
               <small>Capture your current 3D view</small>
             </span>
             <Download size={17} />
           </button>
+          <label className="portrait-option">
+            <input
+              type="checkbox"
+              checked={portrait}
+              onChange={(e) => setPortrait(e.target.checked)}
+            />
+            Frame walkthroughs in vertical 9:16
+          </label>
           <button className="dialog-option" onClick={startTour}>
             <Footprints />
             <span>
@@ -1418,8 +1606,8 @@ export default function GymApp() {
             <span>
               <strong>Private account backup</strong>
               <small>
-                Includes wishlist and training. Photo references work in this
-                account.
+                Includes saved layouts, wishlist and training. Photo references
+                work in this account.
               </small>
             </span>
           </button>
@@ -1435,7 +1623,7 @@ export default function GymApp() {
           <DialogHeader>
             <DialogTitle>Give your gym a name.</DialogTitle>
             <DialogDescription>
-              This is your place. Make it yours.
+              The gym name appears in the editor and exported layout.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -1467,9 +1655,9 @@ export default function GymApp() {
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
         <DialogContent className="gym-dialog help-dialog">
           <DialogHeader>
-            <DialogTitle>Find your way around.</DialogTitle>
+            <DialogTitle>Controls and room list</DialogTitle>
             <DialogDescription>
-              Build the layout, then experience it at eye level.
+              Select a machine below to centre it in the editor.
             </DialogDescription>
           </DialogHeader>
           <div className="help-grid">
@@ -1478,11 +1666,12 @@ export default function GymApp() {
               <strong>Build</strong>
               <p>
                 Choose Orbit to turn the view or Pan to slide across the floor.
-                Two fingers pan and pinch to zoom; on a laptop, right-drag or
-                hold Space to pan. Drag equipment from the library to preview
-                and place it. Drop onto the bin to discard or delete; Undo
-                brings a deleted piece back. You can also tap to preview,
-                position it, then choose Place.
+                Choose Plan for an overhead view. Pinch to zoom and use two
+                fingers to pan. On a laptop, right-drag or hold Space to pan.
+                Drag equipment from the library to preview and place it. Drop
+                onto the bin to discard or delete. Undo brings a deleted piece
+                back. You can also tap to preview, position it, then choose
+                Place.
               </p>
             </div>
             <div>
@@ -1502,6 +1691,7 @@ export default function GymApp() {
                 onClick={() => {
                   setMode('build');
                   setSelected(i.id);
+                  api.current?.focusItem(i.id);
                   setHelpOpen(false);
                 }}
               >
@@ -1514,7 +1704,7 @@ export default function GymApp() {
           <p className="dialog-note">
             Equipment shapes and footprints are approximations. Tap nearby
             machines in Explore to log training. Your private gym saves to your
-            account; exported layouts exclude your collection photos and workout
+            account. Exported layouts exclude your collection photos and workout
             records.
           </p>
           <button
@@ -1529,19 +1719,27 @@ export default function GymApp() {
           </button>
         </DialogContent>
       </Dialog>
+
+      {layoutsOpen && (
+        <LayoutLibrary
+          current={layout}
+          layouts={storage.data.layouts || []}
+          update={(layouts) =>
+            storage.update((state) => ({ ...state, layouts }))
+          }
+          load={loadRoom}
+          close={() => setLayoutsOpen(false)}
+          showExample={() => {
+            setLayoutsOpen(false);
+            setExampleOpen(true);
+          }}
+        />
+      )}
       <GymExampleDialog
         open={exampleOpen}
         onOpenChange={setExampleOpen}
         enabled={ready && storage.loaded}
-        onLoad={() => {
-          api.current?.cancelPlacement();
-          if (!commit(structuredClone(EXAMPLE_LAYOUT))) return;
-          setSelected(null);
-          setMode('build');
-          setCeilingVisible(false);
-          setExampleOpen(false);
-          notify('Example gym loaded. Undo returns to your previous layout.');
-        }}
+        onLoad={() => loadRoom(EXAMPLE_LAYOUT)}
         onBackup={exportLayout}
         onDownload={() =>
           download(

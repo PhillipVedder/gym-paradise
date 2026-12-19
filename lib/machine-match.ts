@@ -37,15 +37,19 @@ const aliases: Partial<Record<EquipmentKind, string[]>> = {
   crossover: ['cable crossover'],
   beltsquat: ['belt squat'],
 };
+function normalise(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
 export function matchLabel(text: string) {
-  const clean = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+  const clean = ' ' + normalise(text) + ' ';
   const brand =
-    BRANDS.find((b) =>
-      clean.includes(b.toLowerCase().replace(/[^a-z0-9]+/g, ' ')),
-    ) || '';
+    BRANDS.find((b) => clean.includes(' ' + normalise(b) + ' ')) || '';
   const kinds = CATALOG.filter((e) =>
     [e.name.toLowerCase(), ...(aliases[e.kind] || [])].some((a) =>
-      clean.includes(a),
+      clean.includes(' ' + normalise(a) + ' '),
     ),
   );
   return { brand, kinds: kinds.map((e) => e.kind) };

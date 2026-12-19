@@ -20,20 +20,20 @@ For local review, a loopback-only demo proxy replaces the identity gateway with 
 
 ## Module boundaries
 
-| Area                                     | Responsibility                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| `app/gym-app.tsx`                        | Editing state, undo/redo, catalogue, input orchestration, tours     |
-| `components/gym-*.tsx`                   | Customisation, example layout, collection and training panels       |
-| `lib/gym-data.ts`, `gym-design.ts`       | Layout types, catalogue, dimensions, validation, shared invariants  |
-| `lib/gym-camera.ts`                      | Testable camera/pan/zoom and render-scale calculations              |
-| `lib/gym-scene.ts`                       | Babylon scene lifecycle, picking, interaction, capture              |
-| `lib/gym-room.ts`, `equipment-models.ts` | Room structures, materials, original procedural equipment           |
-| `lib/gym-records.ts`                     | Collection/training validation, imports, privacy-preserving exports |
-| `hooks/use-gym-storage.ts`               | Load/save lifecycle, recoverable drafts, conflict state             |
-| `app/api/`, `lib/server-store.ts`        | Trusted identity, request limits, ownership, persistence            |
-| `db/`, `drizzle/`                        | Database schema and versioned migrations                            |
-| `workers/machine-vision.ts`              | Optional image-category inference away from the UI thread           |
-| `scripts/`                               | Local review and isolated API-test tooling                          |
+| Area                                                        | Responsibility                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| `app/gym-app.tsx`                                           | Editing state, undo/redo, catalogue, input orchestration, tours     |
+| `components/gym-*.tsx`                                      | Customisation, example layout, collection and training panels       |
+| `lib/gym-data.ts`, `gym-design.ts`                          | Layout types, catalogue, dimensions, validation, shared invariants  |
+| `lib/gym-camera.ts`                                         | Testable camera/pan/zoom and render-scale calculations              |
+| `lib/gym-scene.ts`                                          | Babylon scene lifecycle, picking, interaction, capture              |
+| `lib/gym-room.ts`, `gym-machines.ts`, `equipment-models.ts` | Room structures, materials, original procedural equipment           |
+| `lib/gym-records.ts`                                        | Collection/training validation, imports, privacy-preserving exports |
+| `hooks/use-gym-storage.ts`                                  | Load/save lifecycle, recoverable drafts, conflict state             |
+| `app/api/`, `lib/server-store.ts`                           | Trusted identity, request limits, ownership, persistence            |
+| `db/`, `drizzle/`                                           | Database schema and versioned migrations                            |
+| `workers/machine-vision.ts`                                 | Optional image-category inference away from the UI thread           |
+| `scripts/`                                                  | Local review and isolated API-test tooling                          |
 
 The remaining `components/ui` files are the three shared shadcn/Base UI primitives actually used by the app. Unused starter components were removed rather than excluded from lint.
 
@@ -43,9 +43,15 @@ The remaining `components/ui` files are the three shared shadcn/Base UI primitiv
 2. User edits update validated client state and an account-scoped browser recovery draft.
 3. After a debounce, the client sends the complete state with its last known revision.
 4. D1 updates the row only if the revision still matches. A stale write receives HTTP 409.
-5. Successful saves advance the revision. Conflicting clients can preserve a backup before loading the current cloud state.
+5. Successful saves advance the revision. If the user edits during a request, the client submits the latest snapshot at the new revision. Conflicting clients can preserve a backup before loading the current cloud state.
 
 This is optimistic concurrency, not real-time collaboration. A second open device does not continuously receive remote updates. Whole-document saves keep the prototype simple; a larger product may need smaller updates and explicit merge rules.
+
+## Layouts and rendering
+
+The active room and the 12 optional named copies use the same layout validator. A copy includes placement identifiers, finishes and private mural references. Training records live once at account level. Saving a copy keeps the placement IDs so the same machine retains its log. Older account records without the copies field still load.
+
+Orbit and Plan share a camera and floor hit tests. Plan changes to an orthographic projection, derives the projection bounds from zoom and aspect ratio, and hides all walls. Perspective mode batches the geometry of each wall independently, allowing the two nearest walls to disappear as the camera turns. Explore restores the walls and uses a separate eye-level camera with collision checks.
 
 ## Storage and trust boundary
 

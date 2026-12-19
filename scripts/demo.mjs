@@ -28,7 +28,7 @@ try {
   console.log('\nGym Paradise demo: http://127.0.0.1:3000');
   console.log('Local demo account • saves in .wrangler/demo • Ctrl+C to stop');
   console.log(
-    'Open Example gym → Load example gym to explore the full collection.\n',
+    'Open Layouts → Paradise showcase → Load example gym to explore the full collection.\n',
   );
 } catch (error) {
   await close();

@@ -25,6 +25,7 @@ export function useGymStorage(onLoad: (state: GymState) => void) {
   }, [onLoad]);
   const [data, setData] = useState<GymState>(initialState),
     [status, setStatus] = useState('Connecting to your gym…'),
+    [saveFailed, setSaveFailed] = useState(false),
     [loaded, setLoaded] = useState(false),
     [conflict, setConflict] = useState(false),
     [draft, setDraft] = useState<GymState | null>(null);
@@ -50,44 +51,50 @@ export function useGymStorage(onLoad: (state: GymState) => void) {
     )
       return;
     busy.current = true;
+    setSaveFailed(false);
     setStatus('Saving to your account…');
-    const sent = generation.current;
     try {
-      const response = await fetch('/api/state', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          state: snapshot.current,
-          revision: revision.current,
-        }),
-      });
-      const body = (await response.json()) as {
-        scope: string;
-        revision: number;
-        state: unknown;
-        error?: string;
-      };
-      if (response.status === 409) {
-        blocked.current = true;
-        setConflict(true);
-        throw new Error('Changed on another device · review saves');
-      }
-      if (!response.ok)
-        throw new Error(
-          body.error || 'Cloud save unavailable · draft kept here',
-        );
-      revision.current = body.revision;
-      savedGeneration.current = sent;
-      setStatus('Saved to your account');
-      if (sent === generation.current) {
-        try {
-          localStorage.removeItem(key());
-        } catch {}
-      } else {
-        saveDraft();
-        setStatus('Saving newer changes…');
+      // Drain edits that arrived while the previous request was in flight.
+      while (savedGeneration.current !== generation.current) {
+        const sent = generation.current;
+        const response = await fetch('/api/state', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            state: snapshot.current,
+            revision: revision.current,
+          }),
+        });
+        const body = (await response.json()) as {
+          scope: string;
+          revision: number;
+          state: unknown;
+          error?: string;
+        };
+        if (response.status === 409) {
+          blocked.current = true;
+          setConflict(true);
+          throw new Error('Changed on another device · review saves');
+        }
+        if (!response.ok)
+          throw new Error(
+            body.error || 'Cloud save unavailable · draft kept here',
+          );
+        revision.current = body.revision;
+        savedGeneration.current = sent;
+        if (sent === generation.current) {
+          setStatus('Saved to your account');
+          try {
+            localStorage.removeItem(key());
+          } catch {}
+        } else {
+          saveDraft();
+          setStatus('Saving newer changes…');
+          if (timer.current) clearTimeout(timer.current);
+        }
       }
     } catch (e) {
+      setSaveFailed(true);
       setStatus(
         !draftStored.current
           ? 'Save failed · export a private backup before closing'
@@ -164,6 +171,7 @@ export function useGymStorage(onLoad: (state: GymState) => void) {
       blocked.current = false;
       setConflict(false);
       setDraft(pending);
+      setSaveFailed(false);
       setLoaded(true);
       setStatus(
         pending
@@ -211,6 +219,7 @@ export function useGymStorage(onLoad: (state: GymState) => void) {
   return {
     data,
     status,
+    saveFailed,
     loaded: loaded && !draft && !conflict,
     conflict,
     draft,

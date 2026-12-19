@@ -88,6 +88,19 @@ assert.equal(
   400,
 );
 delete state.layout.muralId;
+state.layouts = [
+  {
+    id: 'private-copy',
+    savedAt: new Date().toISOString(),
+    layout: { ...state.layout, muralId: 'not-owned' },
+  },
+];
+assert.equal(
+  (await req('/api/state', alice, 'PUT', { revision: 3, state })).status,
+  400,
+);
+delete state.layouts[0].layout.muralId;
+
 const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
   'base64',
@@ -105,10 +118,14 @@ assert.deepEqual(Buffer.from(await storedImage.arrayBuffer()), png);
 assert.equal((await req(media.url, bob)).status, 404);
 assert.equal((await req(media.url, null)).status, 401);
 state.layout.muralId = media.id;
+state.layouts[0].layout.muralId = media.id;
 assert.equal(
   (await req('/api/state', alice, 'PUT', { revision: 3, state })).status,
   200,
 );
+const savedRooms = (await (await req('/api/state', alice)).json()).state
+  .layouts;
+assert.equal(savedRooms[0].layout.muralId, media.id);
 assert.equal(
   (await req('/api/state', bob, 'PUT', { revision: 0, state })).status,
   400,

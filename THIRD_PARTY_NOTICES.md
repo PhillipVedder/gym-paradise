@@ -2,6 +2,10 @@
 
 The rights-reserved notice for original Gym Paradise code does not replace third-party licences.
 
+## Fonts
+
+Manrope and Barlow Condensed are redistributed under the SIL Open Font License 1.1. See the [Manrope licence](public/fonts/manrope-license.txt) and [Barlow licence](public/fonts/barlow-condensed-license.txt). The Latin WOFF2 files come from the Fontsource versions pinned in the lockfile.
+
 ## Shared UI primitives
 
 `components/ui/button.tsx`, `dialog.tsx` and `tabs.tsx` derive from the shadcn/ui starter. Earlier commits also include unused starter components that have since been removed. Their upstream licence is retained below.

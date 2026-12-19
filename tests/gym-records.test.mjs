@@ -120,3 +120,33 @@ test('OCR matches label terms without inventing a brand for unknown text', () =>
   assert.equal(matchLabel('ACME serial 123').brand, '');
   assert.deepEqual(matchLabel('ACME serial 123').kinds, []);
 });
+
+test('private saved layouts preserve independent copies and validate every machine link', () => {
+  const state = initialState();
+  const copy = {
+    id: 'snapshot-1',
+    savedAt: '2026-09-06T10:00:00Z',
+    layout: structuredClone(state.layout),
+  };
+  state.layouts = [copy];
+  state.layout.items = [];
+  const checked = validateState(state);
+  assert.equal(checked.layouts[0].layout.items.length, 33);
+  assert.equal(checked.layout.items.length, 0);
+  assert.throws(() => validateState({ ...state, layouts: [copy, copy] }));
+  assert.throws(() =>
+    validateState({
+      ...state,
+      layouts: Array.from({ length: 13 }, (_, i) => ({
+        ...copy,
+        id: String(i),
+      })),
+    }),
+  );
+  copy.layout.items[0].collectionId = 'missing';
+  assert.throws(() => validateState(state));
+});
+test('matching handles hyphenation without treating unrelated words as brands', () => {
+  assert.ok(matchLabel('Plate loaded CHEST-PRESS').kinds.includes('chest'));
+  assert.equal(matchLabel('primed').brand, '');
+});
