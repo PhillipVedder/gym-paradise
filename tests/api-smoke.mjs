@@ -7,12 +7,27 @@ if (!['localhost', '127.0.0.1'].includes(new URL(base).hostname))
   throw new Error('These mutation tests must only run locally.');
 const alice = `test-${crypto.randomUUID()}`,
   bob = `test-${crypto.randomUUID()}`;
+// Drain each loopback response, including rejected requests. This keeps
+// status-only assertions from leaving open bodies on the worker connection.
+async function request(path, options) {
+  const response = await fetch(base + path, options);
+  const body = await response.arrayBuffer();
+  if (response.status >= 500) {
+    assert.fail(
+      `${options.method} ${path} returned ${response.status}: ${new TextDecoder().decode(body).slice(0, 300)}`,
+    );
+  }
+  return new Response(body, {
+    status: response.status,
+    headers: response.headers,
+  });
+}
 async function req(path, user, method = 'GET', body) {
   const headers = {
     ...(user ? { 'oai-authenticated-user-id': user } : {}),
     ...(body ? { 'Content-Type': 'application/json' } : {}),
   };
-  return fetch(base + path, {
+  return request(path, {
     method,
     headers,
     ...(body ? { body: JSON.stringify(body) } : {}),
@@ -105,7 +120,7 @@ const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
   'base64',
 );
-r = await fetch(base + '/api/media', {
+r = await request('/api/media', {
   method: 'POST',
   headers: { 'oai-authenticated-user-id': alice, 'Content-Type': 'image/png' },
   body: png,
@@ -130,17 +145,20 @@ assert.equal(
   (await req('/api/state', bob, 'PUT', { revision: 0, state })).status,
   400,
 );
-r = await fetch(base + '/api/state', {
+r = await request('/api/state', {
   method: 'PUT',
   headers: {
     'oai-authenticated-user-id': alice,
+    // The route rejects the origin before reading this request's body.
+    // Isolate that connection from the following image validation probe.
+    Connection: 'close',
     Origin: 'https://untrusted.example',
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({ revision: 4, state }),
 });
 assert.equal(r.status, 403);
-r = await fetch(base + '/api/media', {
+r = await request('/api/media', {
   method: 'POST',
   headers: {
     'oai-authenticated-user-id': alice,
@@ -149,6 +167,7 @@ r = await fetch(base + '/api/media', {
   body: '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
 });
 assert.equal(r.status, 415);
+assert.equal((await r.json()).error, 'Use a JPEG or PNG image.');
 const invalid = structuredClone(state);
 invalid.sets[0].unit = 'unknown';
 assert.equal(
