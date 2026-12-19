@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const wrangler = resolve('node_modules/wrangler/bin/wrangler.js');
-const config = resolve('dist/server/wrangler.json');
+export const config = resolve('dist/server/wrangler.json');
 
 export async function run(command, args, options = {}) {
   const child = spawn(command, args, { stdio: 'inherit', ...options });
@@ -23,7 +23,7 @@ export async function freePort() {
   return port;
 }
 
-export async function startWorker(persistTo, port) {
+export async function migrate(persistTo) {
   try {
     await access(config);
   } catch {
@@ -40,6 +40,10 @@ export async function startWorker(persistTo, port) {
     [wrangler, 'd1', 'migrations', 'apply', 'DB', '--local', ...common],
     { env: { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' } },
   );
+}
+export async function startWorker(persistTo, port) {
+  await migrate(persistTo);
+  const common = ['--config', config, '--persist-to', persistTo];
   const child = spawn(
     process.execPath,
     [

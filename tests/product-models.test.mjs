@@ -6,7 +6,7 @@ import { PRODUCTS } from '../lib/product-catalogue.ts';
 import { createMachineFactory } from '../lib/gym-machines.ts';
 import { matchLabel, searchEquipment } from '../lib/machine-match.ts';
 
-test('reference models retain real dimensions, pick targets and mobile geometry budgets', () => {
+await test('reference models retain real dimensions, pick targets and mobile geometry budgets', () => {
   const engine = new NullEngine();
   try {
     const scene = new Scene(engine);
@@ -51,7 +51,7 @@ test('reference models retain real dimensions, pick targets and mobile geometry 
     engine.dispose();
   }
 });
-test('product labels rank the named model before a generic fallback', () => {
+await test('product labels rank the named model before a generic fallback', () => {
   for (const { kind, product } of PRODUCTS)
     for (const label of product.labels)
       assert.equal(matchLabel(product.maker + ' ' + label).kinds[0], kind);
@@ -60,7 +60,7 @@ test('product labels rank the named model before a generic fallback', () => {
     'legpress',
   ]);
 });
-test('standalone glTF files contain only the chosen machine with embedded resources', async () => {
+await test('standalone glTF files contain only the chosen machine with embedded resources', async () => {
   for (const { kind } of PRODUCTS) {
     const file = await readFile(
       new URL(`../public/models/${kind}.glb`, import.meta.url),
@@ -79,7 +79,7 @@ test('standalone glTF files contain only the chosen machine with embedded resour
   }
 });
 
-test('duplicate machines share buffers but preserve independent selection and finishes', () => {
+await test('duplicate machines share buffers but preserve independent selection and finishes', () => {
   const engine = new NullEngine();
   try {
     const scene = new Scene(engine);
@@ -105,7 +105,7 @@ test('duplicate machines share buffers but preserve independent selection and fi
     engine.dispose();
   }
 });
-test('the library supports codes, model names and familiar machine names', () => {
+await test('the library supports codes, model names and familiar machine names', () => {
   for (const { kind, product } of PRODUCTS) {
     assert.ok(
       searchEquipment(product.maker + ' ' + product.model).has(kind),

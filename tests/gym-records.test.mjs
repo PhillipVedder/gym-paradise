@@ -31,7 +31,7 @@ const set = (extra = {}) => ({
   notes: 'Total load',
   ...extra,
 });
-test('exact wishlist identity survives a round-trip while geometry stays approximate', () => {
+await test('exact wishlist identity survives a round-trip while geometry stays approximate', () => {
   const s = initialState();
   s.collection.push(collection());
   s.layout.items.find((i) => i.id === 'chest-1').collectionId = 'machine-1';
@@ -39,7 +39,7 @@ test('exact wishlist identity survives a round-trip while geometry stays approxi
   assert.equal(copy.collection[0].model, 'My exact label');
   assert.equal(copy.layout.items.find((i) => i.id === 'chest-1').kind, 'chest');
 });
-test('collection rejects duplicate IDs, unsafe links and dangling layout references', () => {
+await test('collection rejects duplicate IDs, unsafe links and dangling layout references', () => {
   for (const mutate of [
     (s) => s.collection.push(collection(), collection()),
     (s) => {
@@ -61,7 +61,7 @@ test('collection rejects duplicate IDs, unsafe links and dangling layout referen
     assert.throws(() => validateState(s));
   }
 });
-test('workout validation rejects nonsensical units, values, dates and duplicate IDs', () => {
+await test('workout validation rejects nonsensical units, values, dates and duplicate IDs', () => {
   for (const bad of [
     { weight: -1 },
     { weight: NaN },
@@ -79,14 +79,14 @@ test('workout validation rejects nonsensical units, values, dates and duplicate 
   s.sets = [set(), set()];
   assert.throws(() => validateState(s));
 });
-test('zero load and per-machine settings are valid and preserved', () => {
+await test('zero load and per-machine settings are valid and preserved', () => {
   const s = initialState();
   s.sets = [set({ weight: 0, notes: 'Seat 4; assistance 0' })];
   const v = validateState(s);
   assert.equal(v.sets[0].weight, 0);
   assert.equal(v.sets[0].notes, 'Seat 4; assistance 0');
 });
-test('progress separates equipment, exercise and units, sorting by session date', () => {
+await test('progress separates equipment, exercise and units, sorting by session date', () => {
   const rows = [
     set(),
     set({ id: 'set-2', weight: 45, reps: 8, date: '2026-09-07' }),
@@ -103,7 +103,7 @@ test('progress separates equipment, exercise and units, sorting by session date'
     volume: 760,
   });
 });
-test('portable layouts exclude private media and collection links without changing the original', () => {
+await test('portable layouts exclude private media and collection links without changing the original', () => {
   const s = initialState();
   s.layout.muralId = 'private-art';
   s.layout.items[0].collectionId = 'private-machine';
@@ -112,7 +112,7 @@ test('portable layouts exclude private media and collection links without changi
   assert.equal('collectionId' in exported.items[0], false);
   assert.equal(s.layout.muralId, 'private-art');
 });
-test('OCR matches label terms without inventing a brand for unknown text', () => {
+await test('OCR matches label terms without inventing a brand for unknown text', () => {
   assert.deepEqual(matchLabel('HAMMER-STRENGTH LEG PRESS'), {
     brand: 'Hammer Strength',
     kinds: ['hslinear'],
@@ -121,7 +121,7 @@ test('OCR matches label terms without inventing a brand for unknown text', () =>
   assert.deepEqual(matchLabel('ACME serial 123').kinds, []);
 });
 
-test('private saved layouts preserve independent copies and validate every machine link', () => {
+await test('private saved layouts preserve independent copies and validate every machine link', () => {
   const state = initialState();
   const copy = {
     id: 'snapshot-1',
@@ -146,7 +146,7 @@ test('private saved layouts preserve independent copies and validate every machi
   copy.layout.items[0].collectionId = 'missing';
   assert.throws(() => validateState(state));
 });
-test('matching handles hyphenation without treating unrelated words as brands', () => {
+await test('matching handles hyphenation without treating unrelated words as brands', () => {
   assert.ok(matchLabel('Plate loaded CHEST-PRESS').kinds.includes('chest'));
   assert.equal(matchLabel('primed').brand, '');
 });

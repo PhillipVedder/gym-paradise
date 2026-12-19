@@ -20,7 +20,7 @@ import {
   initialState,
 } from '../lib/gym-records.ts';
 
-test('older saves preserve geometry and lighting when opening the room editor', () => {
+await test('older saves preserve geometry and lighting when opening the room editor', () => {
   const legacy = {
     ...structuredClone(DEFAULT_LAYOUT),
     lighting: 'cyan',
@@ -34,7 +34,7 @@ test('older saves preserve geometry and lighting when opening the room editor', 
   assert.equal(designFor(restored).frameColor, '#913741');
   assert.equal(designFor(restored).floorColor, '#8f9298');
 });
-test('new room dimensions govern import, placement and first-person boundaries', () => {
+await test('new room dimensions govern import, placement and first-person boundaries', () => {
   const room = { width: 34, depth: 38, height: 8 };
   const machine = {
     id: 'new-row',
@@ -54,7 +54,7 @@ test('new room dimensions govern import, placement and first-person boundaries',
     /outside/,
   );
 });
-test('customisation and per-machine colours survive cloud and portable backups', () => {
+await test('customisation and per-machine colours survive cloud and portable backups', () => {
   const state = initialState();
   state.layout.design = structuredClone(DEFAULT_DESIGN);
   state.layout.design.wallColors.left = '#117733';
@@ -71,7 +71,7 @@ test('customisation and per-machine colours survive cloud and portable backups',
   assert.deepEqual(portable.design, copy.layout.design);
   assert.equal(portable.items[0].upholsteryColor, '#334466');
 });
-test('malformed customisation cannot enter stored state', () => {
+await test('malformed customisation cannot enter stored state', () => {
   for (const mutate of [
     (d) => {
       d.room.width = Infinity;
@@ -125,7 +125,7 @@ test('malformed customisation cannot enter stored state', () => {
     assert.throws(() => validateLayout(layout));
   }
 });
-test('presets preserve equipment and every turf position stays within a resized room', () => {
+await test('presets preserve equipment and every turf position stays within a resized room', () => {
   for (const preset of DESIGN_PRESETS) {
     const layout = validateLayout({
       ...DEFAULT_LAYOUT,

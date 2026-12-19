@@ -4,14 +4,14 @@ import { NullEngine, Scene, ArcRotateCamera, Vector3 } from '@babylonjs/core';
 import { renderScaling, createBuildNavigation } from '../lib/gym-camera.ts';
 import { fitArtwork } from '../lib/gym-design.ts';
 
-test('retina phones render above CSS resolution instead of being downsampled', () => {
+await test('retina phones render above CSS resolution instead of being downsampled', () => {
   assert.equal(renderScaling(390, 450, 3), 0.5);
   assert.equal(renderScaling(1200, 800, 1), 1);
   assert.ok(renderScaling(1440, 1000, 2) < 1);
   const level = renderScaling(1440, 1000, 2);
   assert.ok((1440 * 1000) / (level * level) <= 3_000_001);
 });
-test('wall art retains source proportions in wide, narrow, tall and resized rooms', () => {
+await test('wall art retains source proportions in wide, narrow, tall and resized rooms', () => {
   for (const ratio of [0.6, 1, 2, 3.2, 6])
     for (const [w, h] of [
       [5, 2],
@@ -25,7 +25,7 @@ test('wall art retains source proportions in wide, narrow, tall and resized room
     }
   assert.deepEqual(fitArtwork(22, 3, 3), fitArtwork(120, 3, 3));
 });
-test('panning changes camera position without changing orbit angles and zoom keeps its ground anchor', () => {
+await test('panning changes camera position without changing orbit angles and zoom keeps its ground anchor', () => {
   const engine = new NullEngine({ renderWidth: 1200, renderHeight: 800 });
   const scene = new Scene(engine);
   const camera = new ArcRotateCamera(

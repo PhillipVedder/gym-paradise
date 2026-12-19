@@ -11,20 +11,20 @@ import {
   walkable,
 } from '../lib/gym-data.ts';
 
-test('starter gym imports successfully and leaves the entrance walkable', () => {
+await test('starter gym imports successfully and leaves the entrance walkable', () => {
   const layout = validateLayout(JSON.parse(JSON.stringify(DEFAULT_LAYOUT)));
   assert.equal(layout.items.length, 15);
   assert.ok(walkable(1.7, -9, layout.items));
   assert.notEqual(layout, DEFAULT_LAYOUT);
 });
-test('every equipment type can be added to the starter room without overlap', () => {
+await test('every equipment type can be added to the starter room without overlap', () => {
   for (const equipment of CATALOG) {
     const item = freeSpot(equipment.kind, DEFAULT_LAYOUT.items);
     assert.ok(item, equipment.kind);
     assert.ok(canPlace(item, DEFAULT_LAYOUT.items));
   }
 });
-test('rotation updates the footprint and room boundaries apply to the whole machine', () => {
+await test('rotation updates the footprint and room boundaries apply to the whole machine', () => {
   const rack = { id: 'rack', kind: 'dumbbells', x: 0, z: 0, rotation: 0 };
   assert.equal(bounds(rack).x, 1.145);
   assert.ok(
@@ -33,20 +33,20 @@ test('rotation updates the footprint and room boundaries apply to the whole mach
   assert.equal(canPlace({ ...rack, x: 10 }, []), false);
   assert.equal(canPlace({ ...rack, z: 12.7 }, []), false);
 });
-test('moving ignores the item itself but rejects overlaps and respects clearance', () => {
+await test('moving ignores the item itself but rejects overlaps and respects clearance', () => {
   const bench = { id: 'bench', kind: 'bench', x: 0, z: 0, rotation: 0 };
   assert.ok(canPlace(bench, [bench]));
   assert.equal(canPlace({ ...bench, id: 'other' }, [bench]), false);
   assert.equal(canPlace({ ...bench, id: 'other', x: 0.85 }, [bench]), false);
   assert.ok(canPlace({ ...bench, id: 'other', x: 0.9 }, [bench]));
 });
-test('walking cannot pass through equipment or leave the room', () => {
+await test('walking cannot pass through equipment or leave the room', () => {
   const bench = { id: 'bench', kind: 'bench', x: 0, z: 0, rotation: 0 };
   assert.equal(walkable(0, 0, [bench]), false);
   assert.equal(walkable(10.8, 0, []), false);
   assert.ok(walkable(3, 3, [bench]));
 });
-test('invalid and hostile imports are rejected before replacing a gym', () => {
+await test('invalid and hostile imports are rejected before replacing a gym', () => {
   const original = JSON.stringify(DEFAULT_LAYOUT);
   for (const mutation of [
     (d) => {
@@ -80,7 +80,7 @@ test('invalid and hostile imports are rejected before replacing a gym', () => {
   }
   assert.equal(JSON.stringify(DEFAULT_LAYOUT), original);
 });
-test('layout imports discard unknown fields and preserve an empty gym', () => {
+await test('layout imports discard unknown fields and preserve an empty gym', () => {
   const parsed = validateLayout({
     ...DEFAULT_LAYOUT,
     items: [],
@@ -89,7 +89,7 @@ test('layout imports discard unknown fields and preserve an empty gym', () => {
   assert.equal(parsed.items.length, 0);
   assert.equal('secret' in parsed, false);
 });
-test('catalogue capacity is bounded', () => {
+await test('catalogue capacity is bounded', () => {
   assert.equal(
     freeSpot(
       'bench',
@@ -99,14 +99,14 @@ test('catalogue capacity is bounded', () => {
   );
 });
 
-test('After Hours has a continuous entrance-to-mirror lane', async () => {
+await test('After Hours has a continuous entrance-to-mirror lane', async () => {
   const { CLUB_LAYOUT } = await import('../lib/club-layout.ts');
   const layout = validateLayout(CLUB_LAYOUT);
   for (let z = -12; z < 12; z += 0.25)
     assert.ok(walkable(1.7, z, layout.items));
 });
 
-test('a tight saved layout preserves the positions of larger replacements', () => {
+await test('a tight saved layout preserves the positions of larger replacements', () => {
   const machine = { id: 'a', kind: 'elliptical', x: 0, z: 11.55, rotation: 0 };
   assert.equal(canPlace(machine, []), false);
   const saved = validateLayout({ ...DEFAULT_LAYOUT, items: [machine] });

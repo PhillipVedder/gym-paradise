@@ -14,11 +14,11 @@ async function close(server) {
   await new Promise((resolve) => server.close(resolve));
 }
 
-test('demo refuses a remote upstream', () => {
+await test('demo refuses a remote upstream', () => {
   assert.throws(() => createDemoProxy('https://example.com'), /local Worker/);
 });
 
-test('demo forwards local writes but isolates identity and rejects remote browser requests', async () => {
+await test('demo forwards local writes but isolates identity and rejects remote browser requests', async () => {
   const upstream = createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);

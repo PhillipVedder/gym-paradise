@@ -10,7 +10,7 @@ import {
 } from '../lib/gym-data.ts';
 import { portableLayout } from '../lib/gym-records.ts';
 
-test('showcase includes every equipment type, fits the room and round-trips as a portable layout', () => {
+await test('showcase includes every equipment type, fits the room and round-trips as a portable layout', () => {
   const layout = validateLayout(structuredClone(EXAMPLE_LAYOUT));
   assert.deepEqual(
     new Set(layout.items.map((i) => i.kind)),
@@ -27,7 +27,7 @@ test('showcase includes every equipment type, fits the room and round-trips as a
   );
 });
 
-test('showcase has a clear central walkway and every piece is reachable from the entrance', () => {
+await test('showcase has a clear central walkway and every piece is reachable from the entrance', () => {
   const { items, room } = EXAMPLE_LAYOUT;
   for (let z = -17; z <= 17; z += 0.5)
     for (const x of [-1.5, 0, 1.5])

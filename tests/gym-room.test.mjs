@@ -22,7 +22,7 @@ function fixture() {
   const room = createGymRoom(scene, true);
   return { engine, scene, room };
 }
-test('room presets build finite geometry, with a bounded mesh count, at every supported size', () => {
+await test('room presets build finite geometry, with a bounded mesh count, at every supported size', () => {
   const { scene, room, engine } = fixture();
   try {
     for (const preset of DESIGN_PRESETS)
@@ -65,7 +65,7 @@ test('room presets build finite geometry, with a bounded mesh count, at every su
     engine.dispose();
   }
 });
-test('recolouring retains geometry; architecture changes replace it without leaking resources', () => {
+await test('recolouring retains geometry; architecture changes replace it without leaking resources', () => {
   const { scene, room, engine } = fixture();
   try {
     const layout = {
@@ -113,7 +113,7 @@ test('recolouring retains geometry; architecture changes replace it without leak
     engine.dispose();
   }
 });
-test('each selectable mirror clips against its own wall and excludes itself from reflections', () => {
+await test('each selectable mirror clips against its own wall and excludes itself from reflections', () => {
   const { scene, room, engine } = fixture();
   try {
     for (const side of ['back', 'left', 'right', 'front', 'none']) {
@@ -137,7 +137,7 @@ test('each selectable mirror clips against its own wall and excludes itself from
   }
 });
 
-test('orbit cuts away the near walls, plan clears every wall and Explore restores them', () => {
+await test('orbit cuts away the near walls, plan clears every wall and Explore restores them', () => {
   const { engine, scene, room } = fixture();
   try {
     room.update(DEFAULT_LAYOUT);

@@ -21,7 +21,7 @@ The workflow uses read-only repository permissions and pinned action revisions. 
 | Demo proxy tests              | Fixed identity, credential stripping, same-origin requests, hostile Host/Origin rejection                             | Local tooling is not internet authentication         |
 | Production Worker integration | Revision conflicts, owner isolation, image storage/access, record round trips, rejected input and cross-origin writes | Local emulation, not hosted gateway end-to-end tests |
 
-API integration tests create a fresh local database and R2 store, run against the built Worker, then stop the Worker and delete their temporary state. No test fixture is sent to the hosted site.
+API integration tests apply the same Wrangler migrations as the demo, then serve the built Worker directly in Miniflare with temporary D1 and R2 storage. This avoids development server restarts during writes. Every request runs once, and the runner disposes of the Worker and removes the temporary state on exit. No test fixture is sent to the hosted site.
 
 ## Browser checks
 
