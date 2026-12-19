@@ -24,7 +24,7 @@ This is a prioritised direction, not a delivery-date commitment. The primary exp
 
 ## Then: deepen the gym builder
 
-- [x] Add [six independent product studies](product-models.md) with manufacturer dimensions, source links, 3D inspection and label suggestions.
+- [x] Add [42 independent product studies](product-models.md) with reference dimensions, source links, 3D inspection and label suggestions.
 - [ ] Expand coverage with verified manufacturer geometry and per-model confidence states.
 - [ ] Add licensed, downloadable, mobile-optimised equipment models where available.
 - [x] Keep an explicitly labelled similar model when an exact asset is unavailable.

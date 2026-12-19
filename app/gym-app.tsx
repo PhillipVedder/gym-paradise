@@ -50,6 +50,7 @@ import {
   X,
 } from 'lucide-react';
 import { ProductViewer } from '@/components/product-viewer';
+import { searchEquipment } from '@/lib/machine-match';
 import { MAKERS, type Maker } from '@/lib/product-catalogue';
 import { LayoutLibrary } from '@/components/layout-library';
 import {
@@ -431,20 +432,14 @@ export default function GymApp() {
   const rank = (kind: string) =>
     priority.includes(kind) ? priority.indexOf(kind) : priority.length;
   const item = layout.items.find((i) => i.id === selected);
+  const matches = searchEquipment(search);
   const visible = CATALOG.filter(
     (e) =>
       (!likedOnly || liked.includes(e.kind)) &&
       (category === 'All equipment' ||
         e.category === category ||
-        e.product?.maker === category) &&
-      search
-        .toLowerCase()
-        .split(/[\s-]+/)
-        .every((token) =>
-          `${e.product?.maker ?? ''} ${e.name} ${e.detail} ${e.tag} ${e.category} ${e.kind} ${e.product?.labels.join(' ') ?? ''}`
-            .toLowerCase()
-            .includes(token),
-        ),
+        e.product.maker === category) &&
+      matches.has(e.kind),
   ).sort((a, b) => rank(a.kind) - rank(b.kind));
   function add(
     kind: EquipmentKind,
@@ -1053,9 +1048,7 @@ export default function GymApp() {
                         draggable={false}
                         alt=""
                       />
-                      {e.product && (
-                        <span className="product-maker">{e.product.maker}</span>
-                      )}
+                      <span className="product-maker">{e.product.maker}</span>
                       <strong>{e.name}</strong>
                       <small>
                         {e.width} × {e.depth} m
@@ -1064,18 +1057,16 @@ export default function GymApp() {
                         <Plus size={15} strokeWidth={2.4} />
                       </span>
                     </button>
-                    {e.product && (
-                      <button
-                        type="button"
-                        className="inspect-model"
-                        disabled={!ready || !storage.loaded}
-                        title="Inspect in 3D"
-                        aria-label={`Inspect ${e.name} in 3D`}
-                        onClick={() => setStudioKind(e.kind)}
-                      >
-                        <Box size={16} />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      className="inspect-model"
+                      disabled={!ready || !storage.loaded}
+                      title={`Inspect ${e.product.model} in 3D`}
+                      aria-label={`Inspect ${e.name} in 3D`}
+                      onClick={() => setStudioKind(e.kind)}
+                    >
+                      <Box size={16} />
+                    </button>
                     <button
                       className="favourite"
                       aria-label={`Favourite ${e.name}`}
@@ -1314,9 +1305,8 @@ export default function GymApp() {
                     ? storage.data.collection.find(
                         (c) => c.id === item.collectionId,
                       )?.name + ' · similar model'
-                    : EQUIPMENT[item.kind].product
-                      ? `${EQUIPMENT[item.kind].product?.maker} · independent model`
-                      : 'Approximate model · drag to reposition'}
+                    : `${EQUIPMENT[item.kind].product.maker} · ${EQUIPMENT[item.kind].product.model}`}
+                  {item.legacyFit && ' · Scaled to fit saved layout'}
                 </small>
               </div>
               <div className="selection-actions">

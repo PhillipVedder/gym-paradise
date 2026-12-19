@@ -50,45 +50,43 @@ async function generate() {
   cam.minZ = 0.02;
   const { equipment } = createMachineFactory(scene);
   for (const entry of CATALOG) {
-    if (window.productsOnly && !entry.product) continue;
-    cam.alpha =
-      entry.kind === 'tgride' ||
-      entry.kind === 'tgskillmill' ||
-      entry.kind === 'hslinear'
-        ? -0.52
-        : -0.95;
-    if (!entry.product) cam.alpha = -1;
-    const root = equipment(
-      entry.kind,
-      entry.kind,
-      entry.product ? '#636975' : '#7a8191',
-      entry.product ? '#231d2c' : '#392d4a',
-    );
+    if (window.only?.length && !window.only.includes(entry.kind)) continue;
+    cam.alpha = entry.product.angle ?? -0.94;
+    cam.beta =
+      entry.kind === 'boxingring' ||
+      entry.kind === 'bench' ||
+      entry.kind === 'sled'
+        ? 1.015
+        : 1.18;
+    const root = equipment(entry.kind, entry.kind, '#636975', '#231d2c');
     const ext = root.getHierarchyBoundingVectors(true);
     const dims = ext.max.subtract(ext.min);
     cam.setTarget(ext.min.add(ext.max).scale(0.5), false, false, true);
     cam.radius =
       Math.max(
-        (dims.x * 0.87 + dims.z * 0.59) / 1.5,
-        dims.y * 0.94 + (dims.z * 0.83 + dims.x * 0.5) * 0.36,
-      ) * 2.42;
+        (dims.x * Math.abs(Math.sin(cam.alpha)) +
+          dims.z * Math.abs(Math.cos(cam.alpha))) /
+          1.5,
+        dims.y * Math.sin(cam.beta) +
+          (dims.z * Math.abs(Math.sin(cam.alpha)) +
+            dims.x * Math.abs(Math.cos(cam.alpha))) *
+            Math.cos(cam.beta),
+      ) * 2.45;
     await scene.whenReadyAsync();
     scene.render();
     scene.render();
     await window.saveModel(entry.kind, canvas.toDataURL('image/webp', 0.94));
-    if (entry.product) {
-      const output = await GLTF2Export.GLBAsync(scene, entry.kind, {
-        shouldExportNode: (node) => node === root || node.isDescendantOf(root),
-      });
-      const blob = output.files[entry.kind + '.glb'];
-      const reader = new FileReader();
-      const data = new Promise((resolve, reject) => {
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(reader.error);
-      });
-      reader.readAsDataURL(blob);
-      await window.saveGeometry(entry.kind, await data);
-    }
+    const output = await GLTF2Export.GLBAsync(scene, entry.kind, {
+      shouldExportNode: (node) => node === root || node.isDescendantOf(root),
+    });
+    const blob = output.files[entry.kind + '.glb'];
+    const reader = new FileReader();
+    const data = new Promise((resolve, reject) => {
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+    });
+    reader.readAsDataURL(blob);
+    await window.saveGeometry(entry.kind, await data);
     root.dispose();
   }
   engine.dispose();

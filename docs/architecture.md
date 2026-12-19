@@ -49,6 +49,10 @@ This is optimistic concurrency, not real-time collaboration. A second open devic
 
 ## Layouts and rendering
 
+The [product catalogue](../lib/product-catalogue.ts) provides names, label aliases and dimensions for 42 equipment IDs. A typed registry maps each ID to a builder. The [machine factory](../lib/gym-machines.ts) merges meshes by finish and retains shared geometry only while that kind is present in the scene. Each copy can change finish, visibility and selection independently. The inspector, generated WebPs and standalone GLBs use the same builders.
+
+The elliptical, boxing ring and T-bar row increased along one axis. On import, layouts which would otherwise collide are checked using proportional replacements within the earlier footprints. The validator restores full size where possible and rejects unresolved collisions. The selection details identify scaled items. New placements use the new footprint.
+
 The active room and the 12 optional named copies use the same layout validator. A copy includes placement identifiers, finishes and private mural references. Training records live once at account level. Saving a copy keeps the placement IDs so the same machine retains its log. Older account records without the copies field still load.
 
 Orbit and Plan share a camera and floor hit tests. Plan changes to an orthographic projection, derives the projection bounds from zoom and aspect ratio, and hides all walls. Perspective mode batches the geometry of each wall independently, allowing the two nearest walls to disappear as the camera turns. Explore restores the walls and uses a separate eye-level camera with collision checks.

@@ -1,6 +1,6 @@
 # Asset provenance
 
-All equipment is original procedural Babylon.js geometry created for this prototype. No third-party equipment assets are included. The [six product studies](product-models.md) document source dimensions, external model research and the GLB export pipeline.
+All equipment is original procedural Babylon.js geometry created for this prototype. No third-party equipment assets are included. The [42 product studies](product-models.md) document source dimensions, external model research and the GLB export pipeline.
 
 `public/art/paradise-mural.png` was created using the built-in image generator for this project. Original concept artwork, not a supplied gym photograph.
 

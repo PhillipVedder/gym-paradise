@@ -23,7 +23,7 @@ Owning a private gym is a long-term ambition of mine. I wanted to put the machin
 ## What you can do
 
 - **Build** from 42 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
-- **Inspect** [six Hammer Strength and Technogym studies](docs/product-models.md) in 3D. Filter by brand, orbit each machine and check its dimensions before placing it.
+- **Inspect** [all 42 models](docs/product-models.md) in 3D. Find a Hammer Strength or Technogym machine by product code, rotate it and check the footprint before placing it.
 - **Style** the room with your own wall art, lighting, signage, mirrors, flooring, turf and machine finishes.
 - **Explore** at eye level with touch controls or a keyboard. Record a walk-through in landscape or vertical 9:16, review it and download or share it on supported devices.
 - **Collect** a real machine using a photo and model notes. Optional text recognition and image suggestions help match it with a similar model.
@@ -58,14 +58,15 @@ The hosted app is private. The local demo lets reviewers run the full editor wit
 
 ## Engineering highlights
 
-| Challenge                           | Implementation                                                                                             | Evidence                                                                         |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Predictable 3D editing              | Shared layout validation, preview placement, room bounds, overlap checks, and undo/redo                    | [Layout logic](lib/gym-data.ts), [tests](tests/gym-data.test.mjs)                |
-| Comfortable navigation              | Separate orbit/pan tools, cursor-centred zoom, touch gestures, and bounded render resolution               | [Camera maths](lib/gym-camera.ts), [tests](tests/gym-camera.test.mjs)            |
-| Safe saves across devices           | Revision-based conditional writes reject stale updates instead of overwriting them                         | [State API](app/api/state/route.ts), [integration checks](tests/api-smoke.mjs)   |
-| Private photos and portable layouts | Owner-scoped media access; shared exports remove private references                                        | [Storage boundary](lib/server-store.ts), [record validation](lib/gym-records.ts) |
-| Responsive optional recognition     | Lazy-loaded OCR and image-category inference; image inference runs in a worker and needs user confirmation | [Matching](lib/machine-match.ts), [worker](workers/machine-vision.ts)            |
-| Maintainable room graphics          | Geometry lifecycle tests check disposal, finite bounds, and mirror planes without needing a GPU            | [Room tests](tests/gym-room.test.mjs)                                            |
+| Challenge                           | Implementation                                                                                             | Evidence                                                                                |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Detailed equipment on a phone       | Merge parts by finish and share geometry between copies while retaining individual colours and selection   | [Machine factory](lib/gym-machines.ts), [geometry tests](tests/product-models.test.mjs) |
+| Predictable 3D editing              | Shared layout validation, preview placement, room bounds, overlap checks, and undo/redo                    | [Layout logic](lib/gym-data.ts), [tests](tests/gym-data.test.mjs)                       |
+| Comfortable navigation              | Separate orbit/pan tools, cursor-centred zoom, touch gestures, and bounded render resolution               | [Camera maths](lib/gym-camera.ts), [tests](tests/gym-camera.test.mjs)                   |
+| Safe saves across devices           | Revision-based conditional writes reject stale updates instead of overwriting them                         | [State API](app/api/state/route.ts), [integration checks](tests/api-smoke.mjs)          |
+| Private photos and portable layouts | Owner-scoped media access; shared exports remove private references                                        | [Storage boundary](lib/server-store.ts), [record validation](lib/gym-records.ts)        |
+| Responsive optional recognition     | Lazy-loaded OCR and image-category inference; image inference runs in a worker and needs user confirmation | [Matching](lib/machine-match.ts), [worker](workers/machine-vision.ts)                   |
+| Maintainable room graphics          | Geometry lifecycle tests check disposal, finite bounds, and mirror planes without needing a GPU            | [Room tests](tests/gym-room.test.mjs)                                                   |
 
 **Stack:** TypeScript · React 19 · Babylon.js · Tailwind CSS · Vinext / Vite · Cloudflare Workers, D1 and R2 · Drizzle schema/migrations · Node test runner · Oxlint / Oxfmt.
 
@@ -83,7 +84,7 @@ GitHub Actions runs the same commands on pushes and pull requests. There are no 
 
 ## What's next
 
-Physical iPhone Safari testing, accessible alternatives to more canvas interactions, and a verified equipment catalogue are the next priorities. Exact manufacturer meshes, automatic exact-machine identification, public visitor links, and arbitrary floor plans are **not implemented**. Equipment geometry is an original visual approximation, not a purchasing or architectural specification. See the [prioritised roadmap](docs/roadmap.md).
+Physical iPhone Safari testing, accessible alternatives to more canvas interactions, and manufacturer validation of the equipment models are the next priorities. Exact manufacturer meshes, automatic exact-machine identification, public visitor links, and arbitrary floor plans are **not implemented**. Equipment geometry is an original visual approximation, not a purchasing or architectural specification. See the [prioritised roadmap](docs/roadmap.md).
 
 ## Project notes
 

@@ -115,7 +115,7 @@ test('portable layouts exclude private media and collection links without changi
 test('OCR matches label terms without inventing a brand for unknown text', () => {
   assert.deepEqual(matchLabel('HAMMER-STRENGTH LEG PRESS'), {
     brand: 'Hammer Strength',
-    kinds: ['legpress'],
+    kinds: ['hslinear'],
   });
   assert.equal(matchLabel('ACME serial 123').brand, '');
   assert.deepEqual(matchLabel('ACME serial 123').kinds, []);

@@ -121,8 +121,8 @@ export function GymExampleDialog({
               ))}
             </ol>
             <p className="example-caption">
-              Six Hammer Strength and Technogym studies, four adjustable
-              benches, a mirrored mural wall and a dedicated sled lane.
+              All 42 equipment types, including Hammer Strength and Technogym
+              stations, a mirrored mural wall and a dedicated sled lane.
             </p>
           </div>
         </div>

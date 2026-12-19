@@ -1,16 +1,39 @@
-// Product envelopes are given in metres. Geometry is an independent visual study.
-import type { Equipment } from './gym-data.ts';
-
-export const MAKERS = ['Hammer Strength', 'Technogym'] as const;
+// Width runs across the equipment (X) and depth along it (Z). Units are metres.
+export const MAKERS = [
+  'Hammer Strength',
+  'Technogym',
+  'Life Fitness',
+  'Geezers',
+  'Unbranded',
+] as const;
 export type Maker = (typeof MAKERS)[number];
-
+export type Category =
+  | 'All equipment'
+  | 'Machines'
+  | 'Cables'
+  | 'Free weights'
+  | 'Cardio'
+  | 'Functional';
 export type Product = {
   maker: Maker;
+  model: string;
   height: number;
   source: string;
   labels: readonly string[];
+  angle?: number;
+  note?: string;
+  secondary?: string;
 };
-
+type Entry = {
+  kind: string;
+  name: string;
+  category: Exclude<Category, 'All equipment'>;
+  width: number;
+  depth: number;
+  detail: string;
+  tag: string;
+  product: Product;
+};
 export const PRODUCTS = [
   {
     kind: 'hsincline',
@@ -21,11 +44,12 @@ export const PRODUCTS = [
     tag: 'CHEST',
     detail: 'Plate-loaded · independent pressing arms · six storage horns',
     product: {
-      maker: MAKERS[0],
+      maker: 'Hammer Strength',
       height: 1.91,
       source:
         'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-incline-press',
       labels: ['IL-IP', 'ILIP', 'iso lateral incline press'],
+      model: 'Iso-Lateral Incline Press',
     },
   },
   {
@@ -37,11 +61,12 @@ export const PRODUCTS = [
     tag: 'BACK',
     detail: 'Plate-loaded · chest support · four grip positions per side',
     product: {
-      maker: MAKERS[0],
+      maker: 'Hammer Strength',
       height: 1.32,
       source:
         'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-row',
       labels: ['IL-ROW', 'ILROW', 'iso lateral row'],
+      model: 'Iso-Lateral Row',
     },
   },
   {
@@ -53,11 +78,13 @@ export const PRODUCTS = [
     tag: 'LEGS',
     detail: 'Plate-loaded · inclined twin rails · four storage horns',
     product: {
-      maker: MAKERS[0],
+      maker: 'Hammer Strength',
       height: 1.45,
       source:
         'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-linear-leg-press',
       labels: ['linear leg press'],
+      model: 'Linear Leg Press',
+      angle: -0.51,
     },
   },
   {
@@ -69,10 +96,12 @@ export const PRODUCTS = [
     tag: 'RUN',
     detail: 'Curved treadmill · slatted belt · dual handlebars',
     product: {
-      maker: MAKERS[1],
+      maker: 'Technogym',
       height: 1.54,
       source: 'https://www.technogym.com/en-INT/product/skillmill_DJK0.html',
       labels: ['skillmill', 'skill mill', 'DJK0'],
+      model: 'Skillmill',
+      angle: -0.51,
     },
   },
   {
@@ -84,11 +113,13 @@ export const PRODUCTS = [
     tag: 'BENCH',
     detail: 'Adjustable backrest · transport wheels · shown at an incline',
     product: {
-      maker: MAKERS[1],
+      maker: 'Technogym',
       height: 1.318,
       source:
         'https://www.technogym.com/en-US/product/adjustable-bench_PG04.html',
       labels: ['PG04', 'adjustable bench pure', 'pure adjustable bench'],
+      model: 'Adjustable Bench Pure',
+      note: 'Shown at an incline below the maximum height.',
     },
   },
   {
@@ -100,19 +131,658 @@ export const PRODUCTS = [
     tag: 'CYCLE',
     detail: 'Indoor bike · drop bars · 22-inch touchscreen',
     product: {
-      maker: MAKERS[1],
+      maker: 'Technogym',
       height: 1.42,
       source:
         'https://www.technogym.com/en-US/product/technogym-ride_DGC03U.html',
       labels: ['technogym ride', 'DGC03U'],
+      model: 'Technogym Ride',
+      angle: -0.51,
     },
   },
-] as const satisfies (Omit<Equipment, 'kind'> & {
-  kind: string;
-  product: Product;
-})[];
+  {
+    kind: 'boxingring',
+    name: 'Boxing ring',
+    category: 'Functional',
+    width: 5.4864,
+    depth: 5.4864,
+    detail: 'Raised canvas · four ropes · padded corner posts',
+    tag: 'BOXING',
+    product: {
+      maker: 'Geezers',
+      model: 'Training Boxing Ring · 18 ft',
+      height: 1.65,
+      source: 'https://www.geezersboxing.co.uk/geezers-training-boxing-ring',
+      labels: ['training boxing ring'],
+      note: '18 ft platform with a 16 ft ring and 12 in deck. Post height is estimated.',
+      angle: -0.87,
+    },
+  },
+  {
+    kind: 'punchbag',
+    name: 'Heavy bag station',
+    category: 'Functional',
+    width: 1.36,
+    depth: 1.59,
+    detail: 'Suspended 40 kg bag · steel support · chain harness',
+    tag: 'BOXING',
+    product: {
+      maker: 'Life Fitness',
+      model: 'Heavy Bag + stand',
+      height: 2.37,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/accessories/conditioning-accessories/heavy-bag',
+      labels: ['LF-HB-1000-01', 'heavy bag'],
+      note: 'The 35 × 115 cm bag is mounted on a custom stand. Overall size is estimated.',
+    },
+  },
+  {
+    kind: 'plyobox',
+    name: 'Plyometric boxes',
+    category: 'Functional',
+    width: 0.92,
+    depth: 0.76,
+    detail: 'Foam stack · vinyl covers · hook-and-loop tabs',
+    tag: 'FUNCTIONAL',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Stackable Plyo Box',
+      height: 0.9,
+      source:
+        'https://shop.lifefitness.com/products/hammer-strength-stackable-plyo-box',
+      labels: ['stackable plyo box'],
+      note: 'Three stacked boxes, 45, 30 and 15 cm high.',
+    },
+  },
+  {
+    kind: 'storage',
+    name: 'Accessory storage',
+    category: 'Functional',
+    width: 1.31,
+    depth: 0.7,
+    detail: 'Modular shelves · medicine balls · foam rollers',
+    tag: 'STORAGE',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Freestanding Storage Rack',
+      height: 1.45,
+      source:
+        'https://www.lifefitness.com/en-eu/catalog/strength-training/storage-racks/freestanding-storage-racks',
+      labels: ['HDT-FSS4', 'freestanding storage rack'],
+      note: 'The rack faces the aisle along its long side. Accessories are illustrative.',
+    },
+  },
+  {
+    kind: 'smith',
+    name: 'Smith machine',
+    category: 'Machines',
+    width: 2.197,
+    depth: 1.26,
+    detail: 'Seven-degree guides · eight horns · counterweights',
+    tag: 'STRENGTH',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Smith Machine',
+      height: 2.357,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/benches/smith-machine',
+      labels: ['HSSM', 'smith machine'],
+      angle: -1.06,
+    },
+  },
+  {
+    kind: 'hack',
+    name: 'Hack squat',
+    category: 'Machines',
+    width: 1.55,
+    depth: 2.16,
+    detail: '45° bearings · twin shoulder pads · four storage horns',
+    tag: 'LEGS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Hack Squat',
+      height: 1.53,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/hack-squat',
+      labels: ['PL-HSQ2', 'hack squat'],
+      note: 'Height follows the metric figure. The imperial figure differs.',
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'legextension',
+    name: 'Leg extension',
+    category: 'Machines',
+    width: 1.04,
+    depth: 1.19,
+    detail: 'Shin roller · five-position start cam · side weight stack',
+    tag: 'LEGS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Leg Extension',
+      height: 1.63,
+      source:
+        'https://www.lifefitness.com/en-eu/catalog/strength-training/selectorized/hammer-strength-select-leg-extension',
+      labels: ['HS-LE', 'Select Leg Extension'],
+    },
+  },
+  {
+    kind: 'legcurl',
+    name: 'Lying leg curl',
+    category: 'Machines',
+    width: 0.99,
+    depth: 1.65,
+    detail: 'Angled prone pads · five-position start cam · ankle roller',
+    tag: 'LEGS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Leg Curl',
+      height: 1.4,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-leg-curl',
+      labels: ['HS-LC', 'Select Leg Curl'],
+    },
+  },
+  {
+    kind: 'pecdeck',
+    name: 'Pec deck / rear delt',
+    category: 'Machines',
+    width: 1.42,
+    depth: 1.24,
+    detail: 'Twin overhead pivots · vertical and horizontal grips',
+    tag: 'CHEST',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Pectoral Fly / Rear Deltoid',
+      height: 1.8,
+      source:
+        'https://www.lifefitness.com/en-eu/catalog/strength-training/selectorized/hammer-strength-select-pectoral-fly-rear-deltoid',
+      labels: ['HS-FLY', 'Select Pectoral Fly / Rear Deltoid'],
+    },
+  },
+  {
+    kind: 'shoulder',
+    name: 'Shoulder press',
+    category: 'Machines',
+    width: 1.52,
+    depth: 1.32,
+    detail: 'Independent overhead arms · reclining pad · eight storage horns',
+    tag: 'SHOULDERS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Iso-Lateral Shoulder Press',
+      height: 1.85,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-shoulder-press',
+      labels: ['IL-SP', 'iso-lateral shoulder press'],
+    },
+  },
+  {
+    kind: 'abductor',
+    name: 'Hip abductor / adductor',
+    category: 'Machines',
+    width: 0.9,
+    depth: 1.596,
+    detail: 'Front stack · rotating knee pads · dual foot positions',
+    tag: 'LEGS',
+    product: {
+      maker: 'Technogym',
+      model: 'Selection 700 Dual Abductor / Adductor',
+      height: 1.498,
+      source:
+        'https://www.technogym.com/en-GB/product/selection-700-dual-abductor-adductor_MNOC.html',
+      labels: ['MNOC', 'Selection 700 Dual Abductor / Adductor'],
+      angle: 0.49,
+    },
+  },
+  {
+    kind: 'calf',
+    name: 'Seated calf raise',
+    category: 'Machines',
+    width: 0.84,
+    depth: 1.24,
+    detail: 'Knee pads · angled toe platform · release lever',
+    tag: 'CALVES',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Seated Calf Raise',
+      height: 1.12,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-seated-calf-raise',
+      labels: ['PL-CALF', 'seated calf raise'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'hipthrust',
+    name: 'Hip thrust',
+    category: 'Machines',
+    width: 1.49,
+    depth: 1.73,
+    detail: 'Hip thrust · half-round back pads · angled foot deck',
+    tag: 'GLUTES',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Glute Drive',
+      height: 1.02,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/hammer-strength-plate-loaded-glute-drive',
+      labels: ['PL-GLD', 'glute drive'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'preacher',
+    name: 'Preacher curl bench',
+    category: 'Free weights',
+    width: 0.86,
+    depth: 0.97,
+    detail: 'Adjustable seat · preacher pad · twin bar catches',
+    tag: 'ARMS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Seated Arm Curl',
+      height: 1.07,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/benches/seated-arm-curl',
+      labels: ['FW-AC', 'seated arm curl'],
+      angle: -0.65,
+    },
+  },
+  {
+    kind: 'tbar',
+    name: 'Chest-supported T-bar row',
+    category: 'Machines',
+    width: 1.52,
+    depth: 1.77,
+    detail: 'Adjustable chest pad · twin loading points on each arm',
+    tag: 'BACK',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Iso-Lateral T-Bar Row',
+      height: 0.99,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/iso-lateral-t-bar-row',
+      labels: ['IL-TBR', 'iso-lateral t-bar row'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'assisted',
+    name: 'Assisted pull-up / dip',
+    category: 'Machines',
+    width: 1.13,
+    depth: 1.18,
+    detail: 'Multi-grip pull-up bar · dip handles · folding knee pad',
+    tag: 'PULL',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Assist Dip Chin',
+      height: 2.21,
+      source:
+        'https://www.lifefitness.com/en-eu/catalog/strength-training/selectorized/hammer-strength-select-assist-dip-chin',
+      labels: ['HS-ADC', 'Select Assist Dip Chin'],
+    },
+  },
+  {
+    kind: 'pullover',
+    name: 'Pullover machine',
+    category: 'Machines',
+    width: 1.63,
+    depth: 1.4,
+    detail: 'Padded workarm · reclined back · lap belt',
+    tag: 'BACK',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Pullover',
+      height: 1.47,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-pullover',
+      labels: ['PL-PO', 'pullover'],
+    },
+  },
+  {
+    kind: 'lateral',
+    name: 'Lateral raise',
+    category: 'Machines',
+    width: 0.94,
+    depth: 1.07,
+    detail: 'Elbow pads · pivoting grips · adjustable seat',
+    tag: 'SHOULDERS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Lateral Raise',
+      height: 1.4,
+      source:
+        'https://www.lifefitness.com/en-eu/catalog/strength-training/selectorized/hammer-strength-select-lateral-raise',
+      labels: ['HS-LR', 'Select Lateral Raise'],
+    },
+  },
+  {
+    kind: 'crossover',
+    name: 'Cable crossover',
+    category: 'Cables',
+    width: 3.7,
+    depth: 0.75,
+    detail: 'Independent pulleys · suspended grips · overhead bar',
+    tag: 'CABLES',
+    product: {
+      maker: 'Technogym',
+      model: 'Cable Crossover',
+      height: 2.41,
+      source:
+        'https://www.technogym.com/en-US/product/cable-crossover_MQ0C.html',
+      labels: ['MQ0C', 'Cable Crossover'],
+      note: 'The pulleys span 3.7 m across the room. Minimum ceiling clearance is 2.8 m.',
+      angle: -1.27,
+    },
+  },
+  {
+    kind: 'treadmill',
+    name: 'Treadmill',
+    category: 'Cardio',
+    width: 0.91,
+    depth: 1.74,
+    detail: 'Running belt · side rails · 22-inch display',
+    tag: 'CARDIO',
+    product: {
+      maker: 'Technogym',
+      model: 'Excite+ Run',
+      height: 1.58,
+      source:
+        'https://www.technogym.com/en-INT/product/excite-run_DFK-DGE.html',
+      labels: ['excite+ run', 'DFK-DGE'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'rower',
+    name: 'Air rower',
+    category: 'Cardio',
+    width: 0.629,
+    depth: 2.435,
+    detail: 'Air rower · sliding seat · resistance selector · foot straps',
+    tag: 'CARDIO',
+    product: {
+      maker: 'Technogym',
+      model: 'Skillrow',
+      height: 1.28,
+      source: 'https://www.technogym.com/en-INT/product/skillrow_DJR0NDT.html',
+      labels: ['skillrow', 'skill row', 'DJR0NDT'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'bike',
+    name: 'Air bike',
+    category: 'Cardio',
+    width: 0.725,
+    depth: 1.4,
+    detail: 'Air bike · fan guard · belt drive · moving handles',
+    tag: 'CARDIO',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'HD Air Bike',
+      height: 1.384,
+      source:
+        'https://support.lifefitness.com/hc/en-us/articles/4430099696663-Hammer-Strength-HD-Air-Bike-Specifications',
+      labels: ['hd air bike'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'stairs',
+    name: 'Stair climber',
+    category: 'Cardio',
+    width: 0.77,
+    depth: 1.3,
+    detail: 'Stair climber · split steps · handrails · 16-inch display',
+    tag: 'CARDIO',
+    product: {
+      maker: 'Technogym',
+      model: 'Excite+ Climb',
+      height: 1.9,
+      source:
+        'https://www.technogym.com/marketing-support/services/DirectFileDownload.php?token=E0CE4FCE-29AA-4170-9CF7-3AD795525CEF#page=1',
+      labels: ['excite+ climb', 'DFE-DGE'],
+      note: 'The length shown is the workout position on the technical sheet.',
+    },
+  },
+  {
+    kind: 'elliptical',
+    name: 'Elliptical trainer',
+    category: 'Cardio',
+    width: 0.7,
+    depth: 2.18,
+    detail: 'Elliptical trainer · moving arms · split foot platforms',
+    tag: 'CARDIO',
+    product: {
+      maker: 'Technogym',
+      model: 'Excite+ Syncro',
+      height: 1.685,
+      source:
+        'https://www.technogym.com/en-US/product/excite-synchro_DFH-DGE.html',
+      labels: ['excite+ syncro', 'excite+ synchro', 'DFH-DGE'],
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'skierg',
+    name: 'Ski trainer',
+    category: 'Functional',
+    width: 0.6,
+    depth: 1.18,
+    detail: 'Ski trainer · twin pull cords · floor platform · selector',
+    tag: 'CONDITIONING',
+    product: {
+      maker: 'Technogym',
+      model: 'Skillup',
+      height: 2.18,
+      source: 'https://www.technogym.com/en-INT/product/skillup_DJAA.html',
+      labels: ['skillup', 'skill up', 'DJAA'],
+      note: 'Dimensions include the freestanding floor platform.',
+      secondary: 'https://technogymstore.at/skillup.html',
+    },
+  },
+  {
+    kind: 'sled',
+    name: 'Push sled',
+    category: 'Functional',
+    width: 0.61,
+    depth: 0.914,
+    detail: 'Reversible handles · steel skis · central loading pin',
+    tag: 'CONDITIONING',
+    product: {
+      maker: 'Unbranded',
+      model: 'Push-Pull Weight Sled',
+      height: 0.762,
+      source: 'https://shop.lifefitness.com/products/push-pull-weight-sled',
+      labels: ['push pull weight sled'],
+      note: 'Unbranded accessory listed by the Life Fitness shop.',
+    },
+  },
+  {
+    kind: 'kettlebells',
+    name: 'Kettlebell rack',
+    category: 'Functional',
+    width: 1.317,
+    depth: 0.631,
+    detail: 'Rounded frame · two shelves · graduated kettlebells',
+    tag: 'FUNCTIONAL',
+    product: {
+      maker: 'Technogym',
+      model: 'Kettlebell Storage Rack',
+      height: 0.677,
+      source:
+        'https://www.technogym.com/en-US/product/kettlebell-storage-rack_A0001819.html',
+      labels: ['A0001819', 'kettlebell storage rack'],
+      note: 'The rack faces the aisle along its long side. Height excludes the kettlebells.',
+      angle: -1.14,
+    },
+  },
+  {
+    kind: 'beltsquat',
+    name: 'Belt squat',
+    category: 'Machines',
+    width: 1.6,
+    depth: 1.98,
+    detail: 'Raised deck · belt hook · long and short loading horns',
+    tag: 'LEGS',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Belt Squat',
+      height: 1.32,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/hammer-strength-plate-loaded-belt-squat',
+      labels: ['PL-BSQ', 'belt squat'],
+      note: 'Height follows the metric figure. The optional dip attachment is omitted.',
+    },
+  },
+  {
+    kind: 'chest',
+    name: 'Plate-loaded chest press',
+    category: 'Machines',
+    width: 1.7,
+    depth: 1.22,
+    detail: 'Seated chest press · converging levers · six storage horns',
+    tag: 'PUSH',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Iso-Lateral Bench Press',
+      height: 1.83,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/plate-loaded/plate-loaded-iso-lateral-bench-press',
+      labels: ['IL-BP', 'iso-lateral bench press'],
+    },
+  },
+  {
+    kind: 'cable',
+    name: 'Dual cable station',
+    category: 'Cables',
+    width: 1.664,
+    depth: 1.196,
+    detail: '36-position cable guides · twin stacks · pull-up grips',
+    tag: 'CABLES',
+    product: {
+      maker: 'Technogym',
+      model: 'Dual Adjustable Pulley Performance',
+      height: 2.324,
+      source:
+        'https://www.technogym.com/en-GB/product/dual-adjustable-pulley-performance_MB43.html',
+      labels: ['MB43', 'Dual Adjustable Pulley Performance'],
+      angle: -1.05,
+    },
+  },
+  {
+    kind: 'bench',
+    name: 'Adjustable bench',
+    category: 'Free weights',
+    width: 0.629,
+    depth: 1.303,
+    detail: 'Six backrest positions · non-docking base · wheels',
+    tag: 'ESSENTIAL',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'HD Elite Multi-Adjustable Bench',
+      height: 0.457,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/benches/hd-elite-multi-adjustable-bench',
+      labels: ['HDLADJN', 'HD Elite multi adjustable bench'],
+      note: 'Standard width without docking. Shown flat to match the published height.',
+      angle: -0.72,
+    },
+  },
+  {
+    kind: 'rack',
+    name: 'Power rack',
+    category: 'Free weights',
+    width: 1.65,
+    depth: 1.58,
+    detail: 'Six posts · flexible catches · ten plate storage horns',
+    tag: 'STRENGTH',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'HD Athletic NX Power Rack',
+      height: 2.31,
+      source:
+        'https://shop.lifefitness.com/products/hammer-strength-hd-athletic-nx-power-rack',
+      labels: ['HDW-PR-STRD', 'HD Athletic NX power rack'],
+      note: 'Bare rack shown with storage plates. A loaded bar needs extra space.',
+    },
+  },
+  {
+    kind: 'legpress',
+    name: 'Linear sled press',
+    category: 'Machines',
+    width: 1.568,
+    depth: 2.695,
+    detail: 'Sled · oversized platform · central handle · five ROM stops',
+    tag: 'LEGS',
+    product: {
+      maker: 'Technogym',
+      model: 'Pure Strength Linear Leg Press',
+      height: 1.5,
+      source:
+        'https://www.technogym.com/en-US/product/pure-strength-linear-leg-press_MG75.html',
+      labels: ['MG75', 'pure strength linear leg press'],
+      note: 'Inclined linear sled. The rail angle is estimated.',
+      angle: -0.51,
+    },
+  },
+  {
+    kind: 'pulldown',
+    name: 'Lat pulldown',
+    category: 'Machines',
+    width: 0.84,
+    depth: 1.37,
+    detail: 'Adjustable thigh rollers · angled wide bar · high pulley',
+    tag: 'PULL',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Select Lat Pulldown',
+      height: 2.26,
+      source:
+        'https://www.lifefitness.com/en-us/catalog/strength-training/selectorized/hammer-strength-select-lat-pulldown',
+      labels: ['HS-PD', 'Select Lat Pulldown'],
+      angle: -0.8,
+    },
+  },
+  {
+    kind: 'row',
+    name: 'Seated row',
+    category: 'Machines',
+    width: 1.38,
+    depth: 1.19,
+    detail: 'Seated row · independent levers · textured footplate',
+    tag: 'PULL',
+    product: {
+      maker: 'Technogym',
+      model: 'Pure Strength Row',
+      height: 1.3,
+      source:
+        'https://www.technogym.com/en-US/product/pure-strength-row_MG30.html',
+      labels: ['MG30', 'pure strength row'],
+    },
+  },
+  {
+    kind: 'dumbbells',
+    name: 'Dumbbell rack',
+    category: 'Free weights',
+    width: 2.29,
+    depth: 0.53,
+    detail: 'Ten pairs · individual cradles · chrome handles',
+    tag: 'ESSENTIAL',
+    product: {
+      maker: 'Hammer Strength',
+      model: 'Two Tier Dumbbell Rack',
+      height: 0.84,
+      source:
+        'https://www.lifefitness.com/en-gb/catalog/strength-training/storage-racks/two-tier-dumbbell-rack',
+      labels: ['FW-D2', 'two tier dumbbell rack'],
+      note: 'The listed rack height excludes dumbbells on the upper tier.',
+      angle: -1.22,
+    },
+  },
+] as const satisfies readonly Entry[];
 export type ProductKind = (typeof PRODUCTS)[number]['kind'];
-
-export function isProduct(kind: string): kind is ProductKind {
-  return PRODUCTS.some((entry) => entry.kind === kind);
-}
+export type Equipment = Entry & { kind: ProductKind };

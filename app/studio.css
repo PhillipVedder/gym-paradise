@@ -1319,6 +1319,11 @@ button svg {
   margin-top: 3px;
   font-variant-numeric: tabular-nums;
 }
+.model-note {
+  font-size: 12px;
+  color: #d0cada;
+  line-height: 1.45;
+}
 .model-origin,
 .model-origin a {
   display: flex;

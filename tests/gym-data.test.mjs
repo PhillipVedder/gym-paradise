@@ -26,9 +26,9 @@ test('every equipment type can be added to the starter room without overlap', ()
 });
 test('rotation updates the footprint and room boundaries apply to the whole machine', () => {
   const rack = { id: 'rack', kind: 'dumbbells', x: 0, z: 0, rotation: 0 };
-  assert.equal(bounds(rack).x, 1.9);
+  assert.equal(bounds(rack).x, 1.145);
   assert.ok(
-    Math.abs(bounds({ ...rack, rotation: Math.PI / 2 }).z - 1.9) < 1e-10,
+    Math.abs(bounds({ ...rack, rotation: Math.PI / 2 }).z - 1.145) < 1e-10,
   );
   assert.equal(canPlace({ ...rack, x: 10 }, []), false);
   assert.equal(canPlace({ ...rack, z: 12.7 }, []), false);
@@ -37,8 +37,8 @@ test('moving ignores the item itself but rejects overlaps and respects clearance
   const bench = { id: 'bench', kind: 'bench', x: 0, z: 0, rotation: 0 };
   assert.ok(canPlace(bench, [bench]));
   assert.equal(canPlace({ ...bench, id: 'other' }, [bench]), false);
-  assert.equal(canPlace({ ...bench, id: 'other', x: 1 }, [bench]), false);
-  assert.ok(canPlace({ ...bench, id: 'other', x: 1.2 }, [bench]));
+  assert.equal(canPlace({ ...bench, id: 'other', x: 0.85 }, [bench]), false);
+  assert.ok(canPlace({ ...bench, id: 'other', x: 0.9 }, [bench]));
 });
 test('walking cannot pass through equipment or leave the room', () => {
   const bench = { id: 'bench', kind: 'bench', x: 0, z: 0, rotation: 0 };
@@ -104,4 +104,16 @@ test('After Hours has a continuous entrance-to-mirror lane', async () => {
   const layout = validateLayout(CLUB_LAYOUT);
   for (let z = -12; z < 12; z += 0.25)
     assert.ok(walkable(1.7, z, layout.items));
+});
+
+test('a tight saved layout preserves the positions of larger replacements', () => {
+  const machine = { id: 'a', kind: 'elliptical', x: 0, z: 11.55, rotation: 0 };
+  assert.equal(canPlace(machine, []), false);
+  const saved = validateLayout({ ...DEFAULT_LAYOUT, items: [machine] });
+  assert.deepEqual(saved.items, [{ ...machine, legacyFit: true }]);
+  assert.deepEqual(validateLayout(saved), saved);
+  assert.ok(canPlace(saved.items[0], []));
+  assert.throws(() =>
+    validateLayout({ ...DEFAULT_LAYOUT, items: [{ ...machine, z: 12 }] }),
+  );
 });

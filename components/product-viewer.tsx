@@ -30,7 +30,7 @@ export function ProductViewer({
   full: boolean;
 }) {
   const entry = EQUIPMENT[kind],
-    product = entry.product!;
+    product = entry.product;
   const canvas = useRef<HTMLCanvasElement>(null);
   const studio = useRef<ReturnType<typeof openStudio> | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'fallback'>(
@@ -71,7 +71,7 @@ export function ProductViewer({
       <DialogContent className="gym-dialog product-viewer">
         <DialogHeader>
           <span className="product-maker">{product.maker}</span>
-          <DialogTitle>{entry.name}</DialogTitle>
+          <DialogTitle>{product.model}</DialogTitle>
           <DialogDescription>{entry.detail}</DialogDescription>
         </DialogHeader>
         <div className="product-stage" data-state={state}>
@@ -110,7 +110,14 @@ export function ProductViewer({
             [
               ['Width', entry.width],
               ['Length', entry.depth],
-              [kind === 'tgpure' ? 'Max height' : 'Height', product.height],
+              [
+                kind === 'tgpure'
+                  ? 'Max height'
+                  : kind === 'kettlebells' || kind === 'dumbbells'
+                    ? 'Rack height'
+                    : 'Height',
+                product.height,
+              ],
             ] as const
           ).map(([label, n]) => (
             <div key={label}>
@@ -119,11 +126,18 @@ export function ProductViewer({
             </div>
           ))}
         </dl>
+        {product.note && <p className="model-note">{product.note}</p>}
         <div className="model-origin">
           Independent 3D approximation{' '}
           <a href={product.source} target="_blank" rel="noreferrer">
-            Manufacturer specs <ArrowUpRight size={14} />
+            {product.maker === 'Unbranded' ? 'Retailer specs' : 'Product specs'}{' '}
+            <ArrowUpRight size={14} />
           </a>
+          {product.secondary && (
+            <a href={product.secondary} target="_blank" rel="noreferrer">
+              Platform specs <ArrowUpRight size={14} />
+            </a>
+          )}
         </div>
         <button
           type="button"

@@ -78,8 +78,9 @@ try {
       phone ? 'First design' : 'Slow network',
     );
     const filter = page.getByLabel('Filter equipment');
+    assert.equal(await page.locator('.inspect-model').count(), 42);
     await filter.selectOption('Hammer Strength');
-    assert.equal(await page.locator('.inspect-model').count(), 3);
+    assert.equal(await page.locator('.inspect-model').count(), 25);
     await page.getByLabel('Search equipment').fill('linear');
     assert.equal(await page.locator('.equipment-card').count(), 1);
     await press('Inspect Linear Leg Press in 3D');
@@ -94,7 +95,17 @@ try {
     await press('Cancel placement');
     await page.getByLabel('Search equipment').fill('');
     await filter.selectOption('Technogym');
-    assert.equal(await page.locator('.inspect-model').count(), 3);
+    assert.equal(await page.locator('.inspect-model').count(), 14);
+    await page.getByLabel('Search equipment').fill('MB43');
+    assert.equal(await page.locator('.equipment-card').count(), 1);
+    await press('Inspect Dual cable station in 3D');
+    await page.locator('.product-stage[data-state=ready]').waitFor();
+    assert.match(
+      await page.locator('.product-viewer').innerText(),
+      /Dual Adjustable Pulley Performance/i,
+    );
+    await page.keyboard.press('Escape');
+    await page.getByLabel('Search equipment').fill('');
     await filter.selectOption('All equipment');
     await press('Favourite Power rack');
     await press('Favourites only');

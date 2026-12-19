@@ -417,6 +417,7 @@ export function machineParts(
     face.rotation.x = angle;
   }
   return {
+    root,
     steel,
     plates,
     rubber,

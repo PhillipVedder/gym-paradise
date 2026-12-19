@@ -29,7 +29,9 @@ Choose **Layouts → Paradise showcase → Load example gym**. Paradise showcase
 
 ## Inspect equipment
 
-Choose **Hammer Strength** or **Technogym** under **All types**. Tap the cube on a card to rotate and zoom the machine. **Manufacturer specs** opens its source. **Preview on gym floor** starts placement. Both After Hours and Paradise showcase include all six [independent product studies](product-models.md). Existing saved layouts retain their earlier equipment.
+Filter by brand under **All types**, or search for a name or model code such as `HSSM` or `MB43`. Tap the cube to rotate, zoom and check dimensions. Use **Product specs** or **Retailer specs** to open the reference. Choose **Preview on gym floor** to start placement. [See all 42 models and sources](product-models.md).
+
+Old layouts keep the same positions. An elliptical, T-bar row or boxing ring that needs the earlier footprint can appear with **Scaled to fit saved layout**. Place a fresh copy to use its full dimensions.
 
 ## Camera and placement controls
 

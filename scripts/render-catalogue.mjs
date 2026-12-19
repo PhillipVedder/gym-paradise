@@ -42,10 +42,13 @@ try {
     return writeFile(`public/models/${kind}.glb`, bytes);
   });
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
-  await page.evaluate((only) => {
-    window.productsOnly = only;
-    return window.generate();
-  }, process.argv.includes('--products'));
+  await page.evaluate(
+    (only) => {
+      window.only = only;
+      return window.generate();
+    },
+    process.argv.slice(2).filter((v) => !v.startsWith('--')),
+  );
 } finally {
   await browser.close();
 }

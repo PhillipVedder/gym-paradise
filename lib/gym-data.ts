@@ -1,8 +1,9 @@
 import {
   PRODUCTS,
-  type Product,
+  type Equipment,
   type ProductKind,
 } from './product-catalogue.ts';
+export type { Equipment, Category } from './product-catalogue.ts';
 import {
   validateRoom,
   validateDesign,
@@ -10,62 +11,8 @@ import {
   type RoomSize,
   type GymDesign,
 } from './gym-design.ts';
-export type EquipmentKind =
-  | ProductKind
-  | 'boxingring'
-  | 'punchbag'
-  | 'plyobox'
-  | 'storage'
-  | 'smith'
-  | 'hack'
-  | 'legextension'
-  | 'legcurl'
-  | 'pecdeck'
-  | 'shoulder'
-  | 'abductor'
-  | 'calf'
-  | 'hipthrust'
-  | 'preacher'
-  | 'tbar'
-  | 'assisted'
-  | 'pullover'
-  | 'lateral'
-  | 'crossover'
-  | 'treadmill'
-  | 'rower'
-  | 'bike'
-  | 'stairs'
-  | 'elliptical'
-  | 'skierg'
-  | 'sled'
-  | 'kettlebells'
-  | 'beltsquat'
-  | 'bench'
-  | 'rack'
-  | 'cable'
-  | 'chest'
-  | 'legpress'
-  | 'pulldown'
-  | 'row'
-  | 'dumbbells';
+export type EquipmentKind = ProductKind;
 export type Mode = 'build' | 'explore';
-export type Category =
-  | 'All equipment'
-  | 'Machines'
-  | 'Cables'
-  | 'Free weights'
-  | 'Cardio'
-  | 'Functional';
-export type Equipment = {
-  kind: EquipmentKind;
-  name: string;
-  category: Category;
-  width: number;
-  depth: number;
-  detail: string;
-  tag: string;
-  product?: Product;
-};
 export type PlacedItem = {
   id: string;
   kind: EquipmentKind;
@@ -73,6 +20,7 @@ export type PlacedItem = {
   z: number;
   rotation: number;
   collectionId?: string;
+  legacyFit?: true;
   frameColor?: string;
   upholsteryColor?: string;
 };
@@ -90,335 +38,7 @@ export type GymLayout = {
 };
 export const ROOM = { width: 22, depth: 26 };
 export const MAX_ITEMS = 48;
-export const CATALOG: Equipment[] = [
-  ...PRODUCTS,
-  {
-    kind: 'boxingring',
-    name: 'Boxing ring',
-    category: 'Functional',
-    width: 5.4,
-    depth: 5.4,
-    detail: 'Raised canvas · four ropes · corner pads',
-    tag: 'BOXING',
-  },
-  {
-    kind: 'punchbag',
-    name: 'Heavy bag station',
-    category: 'Functional',
-    width: 1.6,
-    depth: 1.8,
-    detail: 'Steel stand · suspended bag',
-    tag: 'BOXING',
-  },
-  {
-    kind: 'plyobox',
-    name: 'Plyometric boxes',
-    category: 'Functional',
-    width: 1.4,
-    depth: 1.2,
-    detail: 'Three padded jump boxes',
-    tag: 'FUNCTIONAL',
-  },
-  {
-    kind: 'storage',
-    name: 'Accessory storage',
-    category: 'Functional',
-    width: 2.2,
-    depth: 0.8,
-    detail: 'Medicine balls · foam rollers · shelves',
-    tag: 'STORAGE',
-  },
-
-  {
-    kind: 'smith',
-    name: 'Smith machine',
-    category: 'Machines',
-    width: 2.5,
-    depth: 1.8,
-    detail: 'Guided bar · counterweight rails',
-    tag: 'STRENGTH',
-  },
-  {
-    kind: 'hack',
-    name: 'Hack squat',
-    category: 'Machines',
-    width: 2.1,
-    depth: 2.7,
-    detail: 'Shoulder pads · angled sled',
-    tag: 'LEGS',
-  },
-  {
-    kind: 'legextension',
-    name: 'Leg extension',
-    category: 'Machines',
-    width: 1.7,
-    depth: 1.8,
-    detail: 'Shin roller · selectorized',
-    tag: 'LEGS',
-  },
-  {
-    kind: 'legcurl',
-    name: 'Lying leg curl',
-    category: 'Machines',
-    width: 1.7,
-    depth: 2.2,
-    detail: 'Prone bench · ankle roller',
-    tag: 'LEGS',
-  },
-  {
-    kind: 'pecdeck',
-    name: 'Pec deck / rear delt',
-    category: 'Machines',
-    width: 2.1,
-    depth: 1.8,
-    detail: 'Pivoting arms · weight stack',
-    tag: 'CHEST',
-  },
-  {
-    kind: 'shoulder',
-    name: 'Shoulder press',
-    category: 'Machines',
-    width: 2.3,
-    depth: 2.1,
-    detail: 'Overhead arms · plate-loaded',
-    tag: 'SHOULDERS',
-  },
-  {
-    kind: 'abductor',
-    name: 'Hip abductor / adductor',
-    category: 'Machines',
-    width: 1.8,
-    depth: 1.8,
-    detail: 'Paired thigh pads · selectorized',
-    tag: 'LEGS',
-  },
-  {
-    kind: 'calf',
-    name: 'Seated calf raise',
-    category: 'Machines',
-    width: 1.5,
-    depth: 1.8,
-    detail: 'Thigh pads · plate-loaded lever',
-    tag: 'CALVES',
-  },
-  {
-    kind: 'hipthrust',
-    name: 'Hip thrust',
-    category: 'Machines',
-    width: 2.0,
-    depth: 2.3,
-    detail: 'Back pad · belt · foot platform',
-    tag: 'GLUTES',
-  },
-  {
-    kind: 'preacher',
-    name: 'Preacher curl bench',
-    category: 'Free weights',
-    width: 1.3,
-    depth: 1.5,
-    detail: 'Angled arm pad · EZ bar',
-    tag: 'ARMS',
-  },
-  {
-    kind: 'tbar',
-    name: 'Chest-supported T-bar row',
-    category: 'Machines',
-    width: 1.5,
-    depth: 2.5,
-    detail: 'Angled chest pad · lever row',
-    tag: 'BACK',
-  },
-  {
-    kind: 'assisted',
-    name: 'Assisted pull-up / dip',
-    category: 'Machines',
-    width: 1.6,
-    depth: 1.9,
-    detail: 'Knee platform · counterweight',
-    tag: 'PULL',
-  },
-  {
-    kind: 'pullover',
-    name: 'Pullover machine',
-    category: 'Machines',
-    width: 1.8,
-    depth: 2.0,
-    detail: 'Overhead lever · elbow pads',
-    tag: 'BACK',
-  },
-  {
-    kind: 'lateral',
-    name: 'Lateral raise',
-    category: 'Machines',
-    width: 1.8,
-    depth: 1.8,
-    detail: 'Elbow pads · selectorized',
-    tag: 'SHOULDERS',
-  },
-  {
-    kind: 'crossover',
-    name: 'Cable crossover',
-    category: 'Cables',
-    width: 5.0,
-    depth: 1.3,
-    detail: 'Wide dual towers · adjustable handles',
-    tag: 'CABLES',
-  },
-  {
-    kind: 'treadmill',
-    name: 'Treadmill',
-    category: 'Cardio',
-    width: 1.1,
-    depth: 2.4,
-    detail: 'Running deck · touchscreen console',
-    tag: 'CARDIO',
-  },
-  {
-    kind: 'rower',
-    name: 'Air rower',
-    category: 'Cardio',
-    width: 0.9,
-    depth: 2.7,
-    detail: 'Sliding seat · fan flywheel',
-    tag: 'CARDIO',
-  },
-  {
-    kind: 'bike',
-    name: 'Air bike',
-    category: 'Cardio',
-    width: 0.9,
-    depth: 1.5,
-    detail: 'Fan resistance · moving handles',
-    tag: 'CARDIO',
-  },
-  {
-    kind: 'stairs',
-    name: 'Stair climber',
-    category: 'Cardio',
-    width: 1.1,
-    depth: 1.8,
-    detail: 'Rotating steps · support rails',
-    tag: 'CARDIO',
-  },
-  {
-    kind: 'elliptical',
-    name: 'Elliptical trainer',
-    category: 'Cardio',
-    width: 1.0,
-    depth: 2.0,
-    detail: 'Foot tracks · moving handles',
-    tag: 'CARDIO',
-  },
-  {
-    kind: 'skierg',
-    name: 'Ski trainer',
-    category: 'Functional',
-    width: 1.0,
-    depth: 1.5,
-    detail: 'Twin pull cords · fan resistance',
-    tag: 'CONDITIONING',
-  },
-  {
-    kind: 'sled',
-    name: 'Push sled',
-    category: 'Functional',
-    width: 1.1,
-    depth: 1.7,
-    detail: 'Plate storage · upright handles',
-    tag: 'CONDITIONING',
-  },
-  {
-    kind: 'kettlebells',
-    name: 'Kettlebell rack',
-    category: 'Functional',
-    width: 1.8,
-    depth: 0.8,
-    detail: 'Two-tier storage · cast iron bells',
-    tag: 'FUNCTIONAL',
-  },
-  {
-    kind: 'beltsquat',
-    name: 'Belt squat',
-    category: 'Machines',
-    width: 1.7,
-    depth: 2.0,
-    detail: 'Raised platform · loading lever',
-    tag: 'LEGS',
-  },
-
-  {
-    kind: 'chest',
-    name: 'Plate-loaded chest press',
-    category: 'Machines',
-    width: 2.3,
-    depth: 2.3,
-    detail: 'Independent arms · plate-loaded',
-    tag: 'PUSH',
-  },
-  {
-    kind: 'cable',
-    name: 'Dual cable station',
-    category: 'Cables',
-    width: 3.5,
-    depth: 1.3,
-    detail: 'Adjustable pulleys · dual stack',
-    tag: 'CABLES',
-  },
-  {
-    kind: 'bench',
-    name: 'Adjustable bench',
-    category: 'Free weights',
-    width: 0.9,
-    depth: 1.8,
-    detail: 'Incline backrest · free weights',
-    tag: 'ESSENTIAL',
-  },
-  {
-    kind: 'rack',
-    name: 'Power rack',
-    category: 'Free weights',
-    width: 2.0,
-    depth: 1.9,
-    detail: 'Barbell · safety rails · plate storage',
-    tag: 'STRENGTH',
-  },
-  {
-    kind: 'legpress',
-    name: '45° leg press',
-    category: 'Machines',
-    width: 2.1,
-    depth: 2.8,
-    detail: 'Angled rails · plate-loaded',
-    tag: 'LEGS',
-  },
-  {
-    kind: 'pulldown',
-    name: 'Lat pulldown',
-    category: 'Machines',
-    width: 1.6,
-    depth: 2.0,
-    detail: 'Weight stack · wide grip bar',
-    tag: 'PULL',
-  },
-  {
-    kind: 'row',
-    name: 'Seated row',
-    category: 'Machines',
-    width: 1.6,
-    depth: 2.0,
-    detail: 'Chest support · plate-loaded',
-    tag: 'PULL',
-  },
-  {
-    kind: 'dumbbells',
-    name: 'Dumbbell rack',
-    category: 'Free weights',
-    width: 3.8,
-    depth: 0.9,
-    detail: 'Two-tier rack · paired dumbbells',
-    tag: 'ESSENTIAL',
-  },
-];
+export const CATALOG: readonly Equipment[] = PRODUCTS;
 export const EQUIPMENT = Object.fromEntries(
   CATALOG.map((e) => [e.kind, e]),
 ) as Record<EquipmentKind, Equipment>;
@@ -445,8 +65,22 @@ export const DEFAULT_LAYOUT: GymLayout = {
     { id: 'row-1', kind: 'row', x: -6.8, z: -6.7, rotation: Math.PI },
   ],
 };
+// Only these v1 silhouettes grew along an axis. A crowded pre-upgrade
+// room can keep its original positions, with a proportional visual fit.
+const formerSizes: Partial<Record<EquipmentKind, readonly [number, number]>> = {
+  boxingring: [5.4, 5.4],
+  tbar: [1.5, 2.5],
+  elliptical: [1, 2],
+};
+export function equipmentSize(item: PlacedItem) {
+  const e = EQUIPMENT[item.kind],
+    old = item.legacyFit && formerSizes[item.kind];
+  if (!old) return e;
+  const factor = Math.min(old[0] / e.width, old[1] / e.depth);
+  return { width: e.width * factor, depth: e.depth * factor };
+}
 export function bounds(item: PlacedItem, padding = 0) {
-  const e = EQUIPMENT[item.kind];
+  const e = equipmentSize(item);
   const s = Math.abs(Math.sin(item.rotation)),
     c = Math.abs(Math.cos(item.rotation));
   return {
@@ -565,12 +199,26 @@ export function validateLayout(value: unknown): GymLayout {
         clean[key] = item[key];
       }
     }
-    if (!canPlace(clean, items, room))
+    if (item.legacyFit === true && formerSizes[item.kind])
+      clean.legacyFit = true;
+    ids.add(item.id);
+    items.push(clean);
+  }
+  // Validate constrained layouts with proportional replacements. Start
+  // with the tightest possible fit, then restore full size where possible.
+  if (items.some((item) => !canPlace(item, items, room))) {
+    const candidates = items.filter(
+      (item) => formerSizes[item.kind] && !item.legacyFit,
+    );
+    for (const item of candidates) item.legacyFit = true;
+    if (items.some((item) => !canPlace(item, items, room)))
       throw new Error(
         'This layout has overlapping equipment or items outside the room.',
       );
-    ids.add(item.id);
-    items.push(clean);
+    for (const item of candidates) {
+      delete item.legacyFit;
+      if (!canPlace(item, items, room)) item.legacyFit = true;
+    }
   }
   if (
     d.muralId !== undefined &&

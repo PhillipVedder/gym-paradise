@@ -30,11 +30,9 @@ Researched 6 September 2026. This is a broad first benchmark of major chains, pr
 | [Fitness First Australia](https://www.fitnessfirst.com.au/get-there/3-best-pieces-of-cardio-equipment-at-fitness/) | Official cardio guide specifically describes Technogym Skillbike and Skillmill, alongside cross trainers. It does not establish availability at every club. | Premium chain · Australia |
 | [McFIT](https://www.mcfit.com/training) | Official training page names gym80 strength equipment and cardio brands Ergo-Fit / Concept2, plus functional rigs, cables, air bikes, kettlebells, ropes, boxes and suspension trainers. | Large chain · Europe |
 
-## Equipment coverage implemented in this update
+## Equipment coverage
 
-32 distinct equipment types: adjustable bench, power rack, dumbbell rack, chest press, cable station, leg press, pulldown, seated row, Smith, hack squat, leg extension, lying curl, pec deck/rear delt, shoulder press, hip abductor/adductor, seated calf, hip thrust, preacher bench, T-bar row, assisted pull-up/dip, pullover, lateral raise, wide crossover, treadmill, air rower, air bike, stair climber, elliptical, ski trainer, sled, kettlebell rack and belt squat.
-
-These are original approximate visual models. Dimensions are scene-planning footprints, not manufacturer specifications. A combined catalogue entry such as abductor/adductor represents a family and does not assert that every real machine supports both exercises. The specific gym benchmark confirms many common families; specialist additions also draw on manufacturer product categories and the user's desired variety. No complete chain inventory or endorsement is implied.
+The [catalogue and product references](product-models.md) cover 21 machines, two cable stations, five free-weight entries, seven cardio stations and seven functional entries. The clubs above helped identify common equipment families. The product guide records the specific references used to design each model. Individual club inventories vary.
 
 ## Broader catalogue backlog
 

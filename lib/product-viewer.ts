@@ -11,7 +11,7 @@ import {
   Vector3,
 } from '@babylonjs/core';
 import { createMachineFactory } from './gym-machines.ts';
-import type { EquipmentKind } from './gym-data.ts';
+import { EQUIPMENT, type EquipmentKind } from './gym-data.ts';
 
 export function openStudio(
   canvas: HTMLCanvasElement,
@@ -69,13 +69,15 @@ export function openStudio(
     const { min, max } = model.getHierarchyBoundingVectors(true);
     const centre = min.add(max).scale(0.5);
     const size = max.subtract(min);
-    const alpha = ['hslinear', 'tgskillmill', 'tgride'].includes(kind)
-      ? -0.51
-      : -0.94;
+    const alpha = EQUIPMENT[kind].product.angle ?? -0.94;
+    const beta =
+      kind === 'boxingring' || kind === 'bench' || kind === 'sled'
+        ? 1.02
+        : 1.26;
     const camera = new ArcRotateCamera(
       'product',
       alpha,
-      1.26,
+      beta,
       4,
       centre,
       scene,
@@ -94,7 +96,7 @@ export function openStudio(
     let initial = 4;
     function reset() {
       camera.alpha = alpha;
-      camera.beta = 1.26;
+      camera.beta = beta;
       camera.radius = initial;
       camera.inertialAlphaOffset = 0;
       camera.inertialBetaOffset = 0;

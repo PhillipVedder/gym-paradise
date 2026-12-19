@@ -44,7 +44,7 @@ The UI uses the same storage wording as the hosted app; in this demo all D1/R2 o
 After installing dependencies, run `npx playwright install chromium` once. Alternatively, set `GYM_BROWSER_CHANNEL=chrome` to use an existing Chrome installation. The following commands run locally.
 
 - Run `npm run build` followed by `npm run test:browser` for the desktop and phone-sized smoke tests. They use a temporary database.
-- Run `npm run render:catalogue` after changing equipment geometry. It renders the same machine factory into transparent WebP thumbnails, using the bundled lighting environment. It also writes the [six product studies](product-models.md) to self-contained GLBs. Run `npm run render:catalogue -- --products` to update just those thumbnails and models. Review the outputs before committing them. Results may differ slightly between browser versions and GPUs.
+- Run `npm run render:catalogue` after changing equipment geometry. It renders the same machine factory into transparent WebP thumbnails, using the bundled lighting environment. It writes all [42 product studies](product-models.md) to self-contained GLBs. Pass equipment IDs to update a subset, for example `npm run render:catalogue -- smith cable`. Review the outputs before committing them. Results may differ slightly between browser versions and GPUs.
 
 ## Storage and migrations
 

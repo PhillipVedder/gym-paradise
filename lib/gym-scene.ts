@@ -22,6 +22,7 @@ import {
 } from '@babylonjs/core';
 import {
   EQUIPMENT,
+  equipmentSize,
   MAX_ITEMS,
   type PlacedItem,
   canPlace,
@@ -406,7 +407,7 @@ export function createGymScene(
     const item = layout?.items.find((i) => i.id === id);
     footprint.setEnabled(!!item && mode === 'build');
     if (item) {
-      const e = EQUIPMENT[item.kind];
+      const e = equipmentSize(item);
       footprint.scaling.set(e.width + 0.35, 1, e.depth + 0.35);
       footprint.position.set(item.x, 0.036, item.z);
       footprint.rotation.y = item.rotation;
@@ -470,7 +471,11 @@ export function createGymScene(
         let node = objects.get(item.id);
         const frame = item.frameColor || design.frameColor,
           upholstery = item.upholsteryColor || design.upholsteryColor;
-        if (node && node.metadata?.kind !== item.kind) {
+        if (
+          node &&
+          (node.metadata?.kind !== item.kind ||
+            node.metadata?.legacyFit !== item.legacyFit)
+        ) {
           for (const mesh of node.getChildMeshes())
             shadows.removeShadowCaster(mesh);
           node.dispose(false);
@@ -479,7 +484,11 @@ export function createGymScene(
         }
         if (!node) {
           node = equipment(item.kind, item.id, frame, upholstery);
-          const { width, depth } = EQUIPMENT[item.kind];
+          const { width, depth } = equipmentSize(item);
+          if (item.legacyFit) {
+            node.scaling.scaleInPlace(width / EQUIPMENT[item.kind].width);
+            node.metadata.legacyFit = true;
+          }
           const shade = MeshBuilder.CreateGround(
             'ground contact',
             {
