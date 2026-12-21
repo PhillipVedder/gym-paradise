@@ -2,6 +2,10 @@
 
 Gym Paradise models **42 types of equipment**. Of these, 25 use Hammer Strength references and 14 use Technogym. The ring, heavy bag and push sled use the alternative references below.
 
+[Machines](#machines) · [Cables](#cables) · [Free weights](#free-weights) · [Cardio](#cardio) · [Functional](#functional)
+
+**Rotate a model on GitHub** &nbsp; [Smith Machine](models/smith.stl) · [Dual Pulley](models/cable.stl) · [Linear Leg Press](models/hslinear.stl) · [Skillrow](models/rower.stl)
+
 In **Equipment**, search for `HSSM` or `MB43`. Open the cube on the card, drag to orbit and zoom in on the guides or pulley carriages. Choose **Preview on gym floor** to try the footprint in your own layout. To see the complete collection together, open **Layouts → Paradise showcase → Load example gym**.
 
 <table>
@@ -17,7 +21,7 @@ In **Equipment**, search for `HSSM` or `MB43`. Open the cube on the card, drag t
 
 ## Reading the dimensions
 
-Each product name links to its source. Each **GLB** opens a standalone static model. Measurements follow the inspector in **width × length × height**, in centimetres. Width is across the front and length runs along the floor. For a storage unit, the long display face runs across the aisle.
+Each product name links to its source. Each **GLB** links to a standalone model with materials. Download the file for a glTF viewer. The four STL previews above show geometry only. Measurements follow the inspector in **width × length × height**, in centimetres. Width is across the front and length runs along the floor. For a storage unit, the long display face runs across the aisle.
 
 These original models approximate the products using their published specifications and visual references. The designs include estimated details such as pad shapes, fasteners, loading plates and cable paths. The manufacturers did not provide or certify the geometry. The dimensions describe a placement footprint. Installation planning also requires operating, loading, access and maintenance clearances.
 
@@ -131,4 +135,4 @@ The room, [inspector](../lib/product-viewer.ts) and [exporter](../scripts/catalo
 
 [Geometry tests](../tests/product-models.test.mjs) check floor contact, dimensions, scale changes, finish isolation, disposal, selection IDs and asset structure. Each model has at most six mesh groups and fewer than 32,000 triangles. [Browser tests](../scripts/test-browser.mjs) cover inspection, placement, undo and reopening a full showcase. Physical iPhone performance remains unmeasured.
 
-Regenerate thumbnails and self-contained glTF 2.0 files with `npm run render:catalogue`. To rebuild only the Smith machine and dual pulley, use `npm run render:catalogue -- smith cable`. [Development setup](development.md#browser-checks-and-catalogue-renders)
+Regenerate the four STL previews and showcase diagram with `npm run render:previews`. Regenerate thumbnails and self-contained glTF 2.0 files with `npm run render:catalogue`. To rebuild only the Smith machine and dual pulley, use `npm run render:catalogue -- smith cable`. [Development setup](development.md#browser-checks-and-catalogue-renders)

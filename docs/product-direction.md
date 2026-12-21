@@ -1,13 +1,29 @@
-# Agreed product direction
+# Why I built Gym Paradise
 
-The user wants to design, explore, and share a dream private gym. Primary platform: iPhone; laptop use must also be supported. Exploration is first person. Budget: preferably no additional purchases. The user is a recent computer science graduate who wants to build collaboratively.
+I want to own a private gym one day. Whenever I find a machine I like, I think about where I would put it, what I’d want beside it and how much space I’d have left. I wanted to take those photos, lay out the equipment and walk through the room before buying a single plate.
 
-Visual direction approved: Fitness Cartel-inspired warehouse scale, contemporary strength machines, purple/cyan/white lighting, long mirror and dumbbell walls, expressive wall art. Use the supplied references as inspiration. Create an original environment.
+[![The mirrored wall at the end of the training lane](images/mirror.jpg)](README.md)
 
-All 42 entries have 3D models, including 39 based on Hammer Strength and Technogym equipment. [Review the references and dimensions](product-models.md). Recognising the exact machine is separate from obtaining a verified 3D asset. If an exact model is unavailable, offer a clearly labelled similar model while preserving the exact item on a wishlist. Do not represent approximate geometry as an exact manufacturer model.
+## The first design problem
 
-First milestone: editable gym, first-person exploration, browser-local save, and both input styles. After that: richer equipment and decoration, reliable phone tours and sharing, equipment photo identification/catalogue matching, and eventually progress logging.
+Drawing a layout and judging it at eye level need different controls. In an early build, I could zoom into a corner but couldn’t pan across it. Adding a machine meant finding it at the back of the room and dragging it into place.
 
-Cross-device availability does not imply syncing in this prototype: users export/import layout files. Cloud account sync is a separate future milestone.
+I added **Pan** and an overhead **Plan** view alongside **Orbit**. A translucent preview now follows the pointer from the equipment tray. On a phone, a horizontal swipe browses the catalogue and a vertical drag begins placement. Tapping gives an alternative when a precise drag is difficult.
 
-The initial phone/laptop build is a practical prototype; the approved generated concept remains the visual target, not evidence of actual rendering fidelity or performance.
+## Two ways to check the room
+
+In **After Hours**, the 33-piece starting gym, the violet lane runs towards the mirrors. The lighting draws your eye to the same place the camera can walk.
+
+In **Paradise showcase**, the 44-piece example, the challenge is circulation. There’s a boxing ring, a long cable crossover and three adjustable benches alongside the other stations. [A half-metre grid search](architecture.md#testing-a-walkable-floor-plan) checks that each one has a reachable approach from the entrance.
+
+## Keeping the real machine in the picture
+
+A product name and a 3D asset are different pieces of information. When I save a photo from a gym, I want to keep the exact make and model even if I only have a similar shape available in the editor. Collection entries store those notes separately from the equipment type used for placement. Optional recognition helps narrow the choice. I confirm the match.
+
+The same idea carries into training. A weight on one machine can feel different on another, even for the same exercise. The log compares sets for the same machine, exercise and unit. A layout export leaves that history behind.
+
+## Deciding what to build next
+
+I want to see how the largest example performs on a physical iPhone while recording a portrait tour. I also want to test whether someone can place and adjust equipment without dragging on the canvas. Those checks take priority over adding more kinds of rooms.
+
+[Visual tour](README.md) · [Design decisions](design.md) · [Roadmap](roadmap.md) · [Project home](../README.md)

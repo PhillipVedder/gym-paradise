@@ -1,47 +1,65 @@
-<div align="center">
+<h1 align="center"><img src="docs/images/cover.jpg" width="100%" alt="Gym Paradise · 3D gym builder. Design, explore and share." /></h1>
 
-# Gym Paradise
+<p align="center">
+  <strong><a href="docs/README.md">Watch the tour</a></strong> &nbsp;·&nbsp;
+  <strong><a href="docs/models/smith.stl">3D models</a></strong> &nbsp;·&nbsp;
+  <strong><a href="#try-it-locally">Run locally</a></strong> &nbsp;·&nbsp;
+  <strong><a href="docs/architecture.md">Architecture</a></strong>
+</p>
 
-**Design a private gym and walk through it in 3D.**
+**What would it feel like to walk into a gym I designed myself?** I started with a list of machines I’d love to own. Then I built a browser editor where I could arrange them, stand at the entrance and walk between them.
 
-A phone and desktop editor built with TypeScript, React and Babylon.js.
+Gym Paradise runs on a phone or laptop. Build a room with **42 equipment types**, switch to first person, log a set at a machine or record a vertical tour to share.
 
-[![CI](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml/badge.svg)](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Babylon.js](https://img.shields.io/badge/3D-Babylon.js-BB464B)
+[![Build, test and API checks](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/PhillipVedder/gym-paradise/actions/workflows/ci.yml) &nbsp; **TypeScript** · React · Babylon.js · Cloudflare Workers · D1 · R2
 
-[Try locally](#try-it-locally) · [Design review](docs/design.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Roadmap](docs/roadmap.md)
+[![The same After Hours gym in the desktop editor and a phone-sized browser, with a violet turf lane and a mirrored free-weight wall](docs/images/studio.jpg)](docs/README.md)
 
-</div>
+## From floor plan to first person
 
-![Gym Paradise editor showing the After Hours template](docs/images/build.jpg)
+**Build.** Drag a translucent machine onto the floor, rotate it and check its clearance. Switch to Plan for an overhead view. Save up to 12 layouts to compare ideas.
 
-## Why I built this
+**Explore.** Walk the room at eye level. Try a different ceiling, adjust white and coloured light independently, or put your own art above a live mirror. Record a walkthrough in landscape or vertical 9:16.
 
-Owning a private gym is a long-term ambition of mine. I wanted to put the machines I enjoy using in one room, stand at the entrance and see how it would feel to train there. That idea became a browser-based editor with two views of the same space.
+**Train.** Save a real machine from a photo. Optional label reading and image matching suggest a catalogue entry for you to confirm. Keep the exact model on your wishlist, place a similar one and track weight and reps by exercise.
 
-## What you can do
+## Inspect the equipment
 
-- **Build** from 42 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
-- **Inspect** [all 42 models](docs/product-models.md) in 3D. Find a Hammer Strength or Technogym machine by product code, rotate it and check the footprint before placing it.
-- **Style** the [gym interior](docs/gym-interiors.md) with suspended lights, live mirrors, measured turf, rubber or concrete flooring, and your own wall art.
-- **Explore** at eye level with touch controls or a keyboard. Record a walk-through in landscape or vertical 9:16, review it and download or share it on supported devices.
-- **Collect** a real machine using a photo and model notes. Optional text recognition and image suggestions help match it with a similar model.
-- **Train** by tapping a nearby machine to log your sets. Compare weight and reps for the same exercise and unit over time.
+I built the catalogue from published dimensions and product references. It includes **25 Hammer Strength** and **14 Technogym** studies, plus a ring, heavy bag and sled. The same geometry powers the editor, product viewer, thumbnails and 3D exports.
 
-<table>
-<tr>
-<td width="70%"><img src="docs/images/explore.jpg" alt="First-person view of the gym's equipment and lighting" /></td>
-<td width="30%"><img src="docs/images/mobile.jpg" alt="Phone-sized gym editor with equipment catalogue and touch controls" /></td>
-</tr>
-<tr><td>First-person exploration</td><td>Phone-sized layout</td></tr>
-</table>
+[![Four original models from the catalogue, showing a Smith machine, dual pulley, linear leg press and rower](docs/images/lineup.jpg)](docs/product-models.md)
 
-Captured in the local demo with the After Hours layout. The phone view uses Chromium touch emulation. [See the overhead plan](docs/images/plan.jpg).
+<p align="center">
+  <a href="docs/models/smith.stl">Smith Machine</a> &nbsp;·&nbsp;
+  <a href="docs/models/cable.stl">Dual Pulley</a> &nbsp;·&nbsp;
+  <a href="docs/models/hslinear.stl">Linear Leg Press</a> &nbsp;·&nbsp;
+  <a href="docs/models/rower.stl">Skillrow</a>
+</p>
+
+Open any of the four geometry previews above to rotate it on GitHub. The [full catalogue](docs/product-models.md) includes dimensions, sources and colour GLBs for all 42 models. These are independent approximations for visual planning.
+
+## Can you reach every machine?
+
+A floor plan can pass every overlap check and still trap a bench behind a row of racks. I wanted to catch that before someone started a tour.
+
+The [showcase test](tests/gym-example.test.mjs) starts at the entrance and searches the floor in half-metre steps using the same collision rules as the first-person camera. It checks for a reachable spot beside each of the **44 stations**. The white line below traces one route to the Smith machine.
+
+[![The six-zone Paradise showcase floor plan. All 44 stations have a reachable approach on a half-metre grid.](docs/images/routes.svg)](docs/architecture.md#testing-a-walkable-floor-plan)
+
+[How the search works](docs/architecture.md#testing-a-walkable-floor-plan) · [Layout data](lib/gym-example.ts) · [Route calculation](scripts/showcase-paths.mjs)
+
+## Engineering decisions
+
+| Problem                                                                   | Approach                                                                                                    | Implementation                                                               |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| A row of identical machines still needs individual selection and colours. | Share geometry buffers and keep each station’s identity and finishes separate.                              | [Mesh factory](lib/gym-machines.ts) · [Tests](tests/product-models.test.mjs) |
+| Changing the ceiling lights should affect the floor and steel.            | Derive the ceiling and shader highlights from one fixture grid. Cap the mirror resolution on touch devices. | [Room renderer](docs/gym-interiors.md) · [Shaders](lib/room-lighting.ts)     |
+| Two devices can edit an old copy of a room.                               | Check the saved revision on write. Preserve a recovery draft when the server rejects a stale edit.          | [Save hook](hooks/use-gym-storage.ts) · [API tests](tests/api-smoke.mjs)     |
+| A shared layout could expose personal records.                            | Export the room separately, removing photo and collection references. Keep account backups private.         | [Export logic](lib/gym-records.ts) · [Tests](tests/gym-records.test.mjs)     |
 
 ## Try it locally
 
-Use **Node.js 22.13+ within the 22.x release line** and npm. No paid API key, cloud account, or database installation is needed. You need internet access to install dependencies. Optional recognition tools download models on request.
+Use **Node.js 22.13 or later in the 22.x line**, npm and a WebGL browser. The hosted gym is private. The local demo runs the full editor with an isolated account and local storage, without cloud credentials or paid API keys.
 
 ```bash
 git clone https://github.com/PhillipVedder/gym-paradise.git
@@ -50,50 +68,25 @@ npm ci
 npm run demo
 ```
 
-Open **http://127.0.0.1:3000**. Choose **Layouts → Paradise showcase → Load example gym** to explore all 42 catalogue types in a 44-piece warehouse layout. Try dragging a machine from the library, change the lighting in Style, then switch to Explore.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Start with **After Hours** and choose **Explore**. To see every model, choose **Layouts → Paradise showcase → Load example gym**. Stop the demo with Ctrl+C. Saves stay in `.wrangler/demo`.
 
-The command builds the app, applies migrations to local emulated storage, and starts a local demo account. Saves stay in `.wrangler/demo`. Stop with Ctrl+C. See [development instructions](docs/development.md) for controls, troubleshooting, and the hosted authentication boundary.
-
-The hosted app is private. The local demo lets reviewers run the full editor with isolated storage.
-
-## Engineering highlights
-
-| Challenge                           | Implementation                                                                                             | Evidence                                                                                |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Detailed equipment on a phone       | Merge parts by finish and share geometry between copies while retaining individual colours and selection   | [Machine factory](lib/gym-machines.ts), [geometry tests](tests/product-models.test.mjs) |
-| Predictable 3D editing              | Shared layout validation, preview placement, room bounds, overlap checks, and undo/redo                    | [Layout logic](lib/gym-data.ts), [tests](tests/gym-data.test.mjs)                       |
-| Comfortable navigation              | Separate orbit/pan tools, cursor-centred zoom, touch gestures, and bounded render resolution               | [Camera maths](lib/gym-camera.ts), [tests](tests/gym-camera.test.mjs)                   |
-| Safe saves across devices           | Revision-based conditional writes reject stale updates instead of overwriting them                         | [State API](app/api/state/route.ts), [integration checks](tests/api-smoke.mjs)          |
-| Private photos and portable layouts | Owner-scoped media access; shared exports remove private references                                        | [Storage boundary](lib/server-store.ts), [record validation](lib/gym-records.ts)        |
-| Responsive optional recognition     | Lazy-loaded OCR and image-category inference; image inference runs in a worker and needs user confirmation | [Matching](lib/machine-match.ts), [worker](workers/machine-vision.ts)                   |
-| Maintainable room graphics          | Geometry lifecycle tests check disposal, finite bounds, and mirror planes without needing a GPU            | [Room tests](tests/gym-room.test.mjs)                                                   |
-
-**Stack:** TypeScript · React 19 · Babylon.js · Tailwind CSS · Vinext / Vite · Cloudflare Workers, D1 and R2 · Drizzle schema/migrations · Node test runner · Oxlint / Oxfmt.
-
-[Architecture and trade-offs →](docs/architecture.md)
-
-## Verify the project
+<details>
+<summary><strong>Run the checks and regenerate previews</strong></summary>
 
 ```bash
-npm run check      # formatting, strict types, lint, unit/geometry tests
-npm run build      # browser bundles and production Worker
-npm run test:api   # isolated local D1/R2 integration tests; cleans up afterwards
+npm run check
+npm run build
+npm run test:api
 ```
 
-GitHub Actions runs the same commands on pushes and pull requests. There are no cloud credentials in CI. [Testing scope and limitations →](docs/testing.md)
+GitHub Actions checks formatting, types, lint, logic, geometry, the production build and API isolation. For the separate desktop and touch flows, install Chromium with `npx playwright install chromium` and run `npm run test:browser` after the build.
 
-## What's next
+Run `npm run render:previews` to regenerate the four STL files and the floor plan. See [development](docs/development.md) for setup, [testing](docs/testing.md) for coverage and [the roadmap](docs/roadmap.md) for open work, including physical iPhone Safari testing.
 
-Physical iPhone Safari testing, accessible alternatives to more canvas interactions, and manufacturer validation of the equipment models are the next priorities. Exact manufacturer meshes, automatic exact-machine identification, public visitor links, and arbitrary floor plans are **not implemented**. Equipment geometry is an original visual approximation, not a purchasing or architectural specification. See the [prioritised roadmap](docs/roadmap.md).
+</details>
 
 ## Project notes
 
-- [User guide](docs/user-guide.md) — controls and current feature boundaries.
-- [Equipment research](docs/equipment-research.md) — primary-source examples from 23 gym chains and destinations.
-- [Gym interiors](docs/gym-interiors.md) — how real clubs informed the room, lighting and materials.
-- [Asset provenance](docs/assets.md) — equipment geometry, murals, scanned surfaces and reflections.
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).
+[Product story](docs/product-direction.md) · [User guide](docs/user-guide.md) · [UX decisions](docs/design.md) · [Gym research](docs/equipment-research.md) · [Asset credits](docs/assets.md)
 
-Built by **[Phillip Vedder](https://github.com/PhillipVedder)** through iterative, AI-assisted development. This repository records the implementation, design decisions, tests, and remaining limitations.
-
-Original project code is published for review with **all rights reserved**. Third-party components and assets retain their own licences. See [LICENSE](LICENSE).
+Built by [Phillip Vedder](https://github.com/PhillipVedder) with AI-assisted development. Original work is available for review with [all rights reserved](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) · [Feedback](CONTRIBUTING.md) · [Security](SECURITY.md)

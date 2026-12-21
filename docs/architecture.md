@@ -1,6 +1,6 @@
 # Architecture
 
-Gym Paradise keeps the editable gym as serialisable data. React manages the interface and editing history; Babylon.js renders that data into an interactive scene. The server validates and persists the same representation.
+Gym Paradise keeps the editable gym as serialisable data. React manages the interface and editing history. Babylon.js renders that data into an interactive scene. The server validates and persists the same representation.
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ For local review, a loopback-only demo proxy replaces the identity gateway with 
 | `workers/machine-vision.ts`                                 | Optional image-category inference away from the UI thread           |
 | `scripts/`                                                  | Local review and isolated API-test tooling                          |
 
-The remaining `components/ui` files are the three shared shadcn/Base UI primitives actually used by the app. Unused starter components were removed rather than excluded from lint.
+The shared dialog and form primitives live in `components/ui`.
 
 ## Save lifecycle and concurrency
 
@@ -45,7 +45,7 @@ The remaining `components/ui` files are the three shared shadcn/Base UI primitiv
 4. D1 updates the row only if the revision still matches. A stale write receives HTTP 409.
 5. Successful saves advance the revision. If the user edits during a request, the client submits the latest snapshot at the new revision. Conflicting clients can preserve a backup before loading the current cloud state.
 
-This is optimistic concurrency, not real-time collaboration. A second open device does not continuously receive remote updates. Whole-document saves keep the prototype simple; a larger product may need smaller updates and explicit merge rules.
+A second device reads the latest saved revision when it opens the app. Live collaboration would require an update channel and explicit merge rules for conflicting edits.
 
 ## Layouts and rendering
 
@@ -58,6 +58,19 @@ The active room and the 12 optional named copies use the same layout validator. 
 Orbit and Plan share a camera and floor hit tests. Plan changes to an orthographic projection, derives the projection bounds from zoom and aspect ratio, and hides all walls. Perspective mode batches the geometry of each wall independently, allowing the two nearest walls to disappear as the camera turns. Explore restores the walls and uses a separate eye-level camera with collision checks.
 
 [Gym interiors](gym-interiors.md) describes how the same fixture grid drives the ceiling mesh and shader highlights, how the renderer limits mirror resolution, and how each machine type shares a contact shadow. The layout validator fills in missing lighting, mirror, mural and lane options for older saves.
+
+## Testing a walkable floor plan
+
+[![The white route connects the entrance to an approach beside the Smith machine. The 44 coloured footprints occupy six zones.](images/routes.svg)](../scripts/showcase-paths.mjs)
+
+The [showcase](../lib/gym-example.ts) has a 32 × 36 m floor. The floor plan above draws the actual machine footprints. Each dot is a reachable sample. The white line shows a shortest grid route from the entrance to one of the Smith machine’s approach points.
+
+1. [Placement](../lib/gym-data.ts) computes axis-aligned bounds from each machine’s width, depth and rotation. A separate walking check allows 0.3 m around machines and 0.45 m at walls.
+2. [Breadth-first search](../scripts/showcase-paths.mjs) starts one metre inside the entrance. It visits walkable points every half metre in four directions, saving a predecessor for each point. Each cell enters the queue at most once.
+3. The search samples four approaches per machine, 0.8 m beyond the footprint, rounded to the grid. The [regression test](../tests/gym-example.test.mjs) requires a route to at least one per station. It also checks three lines along the central aisle.
+4. [The diagram generator](../scripts/illustrate-showcase.mjs) draws those results directly. A test detects a stale diagram after a layout change. Regenerate it with `npm run render:previews`.
+
+This is a regression check for the example gym. A grid can miss narrow openings, and reaching one side of a station does not establish the operating clearance needed to use it. The live editor checks collisions as you move and leaves aisle design to you.
 
 ## Storage and trust boundary
 

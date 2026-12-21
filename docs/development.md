@@ -39,6 +39,10 @@ The UI uses the same storage wording as the hosted app; in this demo all D1/R2 o
 
 `npm run dev` and `npm run start` are low-level tools. Account APIs intentionally return 401 without the trusted gateway identity; use `npm run demo` to evaluate the whole app. The demo runs a production build without hot reload. After source changes, stop and restart it.
 
+## Repository previews
+
+Run `npm run render:previews` after changing a featured machine or the Paradise showcase. This uses Babylon’s NullEngine to generate the four STL previews and draws the route diagram directly from the floor plan. No Chromium installation is required. Run `npm run check` and inspect the resulting diff before committing.
+
 ## Browser checks and catalogue renders
 
 After installing dependencies, run `npx playwright install chromium` once. Alternatively, set `GYM_BROWSER_CHANNEL=chrome` to use an existing Chrome installation. The following commands run locally.

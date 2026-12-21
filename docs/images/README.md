@@ -1,13 +1,25 @@
-# Application screenshots
+# Portfolio visuals
 
-Captured from the local Gym Paradise demo using its built-in After Hours layout.
+[Watch the tour](../README.md) · [Browse the project](../../README.md) · [Asset sources](../assets.md)
 
-- `build.jpg`: desktop build mode at 1440 × 960.
-- `explore.jpg`: desktop first-person view at 1440 × 960.
-- `mirror.jpg` shows the end of the training lane at 1360 × 888.
-- `plan.jpg` shows the same room from above at 1440 × 960.
-- `mobile.jpg`: Chromium touch emulation at 390 × 844 CSS pixels, device scale 2.
+## In the app
 
-- `smith.png`, `rower.png`, `hack.png` and `cable.png` show the desktop equipment inspector. `leg-press.png` and `skillmill.png` document the first version of that inspector.
+The local demo opens on **After Hours**, the 33-piece layout used in these captures. The account contains no personal uploads or training records.
 
-These are actual application captures, not concept renders. No user-uploaded photos or private account data are shown. Capture the same preset again after material UI changes. The mobile image does not replace physical iPhone Safari testing. Asset attribution is recorded in [assets.md](../assets.md).
+| Files                                             | View                                                           |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| `build.jpg`, `plan.jpg`, `explore.jpg`            | The same room at 1440 × 960 in desktop Chromium.               |
+| `mobile.jpg`                                      | Chromium touch emulation at 390 × 844 CSS pixels and 2× scale. |
+| `mirror.jpg`                                      | The end of the training lane, captured at 1360 × 888.          |
+| `smith.png`, `rower.png`, `hack.png`, `cable.png` | The equipment inspector.                                       |
+| `leg-press.png`, `skillmill.png`                  | Earlier versions of the inspector.                             |
+
+## Presentation graphics
+
+- `cover.jpg` and `social.jpg` combine a frame from the room renderer with the app’s wordmark. The second image is sized for a repository link preview.
+- `studio.jpg` places the actual laptop and touch captures side by side.
+- `walkthrough.webp` uses 126 frames from a scripted camera in the After Hours scene. The animation timing is for playback. It provides no measurement of device performance.
+- `finishes.jpg` shows the same camera position and equipment under four design treatments. `lineup.jpg` uses four colour renders from the equipment catalogue.
+- `routes.svg` visualises the separate 44-piece Paradise showcase. Run `npm run render:previews` to redraw it and the four STL models.
+
+[Physical device checklist](../testing.md#physical-iphone-verification-still-required)

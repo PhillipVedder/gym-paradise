@@ -6,7 +6,7 @@ The starting point was a personal ambition. If you could own a private gym, whic
 
 ## Review of the earlier build
 
-These are observations from reviewing the earlier editor, its code, the project brief and the gym references. They are design judgements, with no claim of a formal user study.
+These decisions came from hands-on review of the editor and feedback on the prototype. The work has yet to go through a formal user study.
 
 | Friction                                                                                     | Decision                                                                                              | How to check it                                                                         |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -19,7 +19,7 @@ These are observations from reviewing the earlier editor, its code, the project 
 
 ## Visual direction
 
-The user’s reference gyms had prominent murals, mirrored dumbbell rows, exposed ceilings and strong violet accents. After Hours organises the stations along a central turf lane. The lane gives the eye-level camera a destination and gives a first-time visitor a clear route through the room. A placement test samples this path from entrance to mirror.
+The reference gyms featured prominent murals, mirrored dumbbell rows, exposed ceilings and strong violet accents. After Hours organises the stations along a central turf lane. The lane gives the eye-level camera a destination and gives a first-time visitor a clear route through the room. A placement test samples this path from entrance to mirror.
 
 In the editor, charcoal panels and compact tool labels leave the brightest colours in the room. The condensed italic wordmark carries the identity. Manrope handles dimensions, controls and workout entries. Selected modes use text, a highlighted background and a programmatic pressed state.
 

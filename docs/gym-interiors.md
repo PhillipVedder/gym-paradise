@@ -6,7 +6,9 @@ In **Layouts → After Hours**, switch to **Explore** and follow the purple lane
 
 ## References and decisions
 
-The starting point was a set of Fitness Cartel photographs supplied for this project. They showed nested violet and white lights, exposed roof services, long free-weight walls and artwork extending above the mirrors. The table separates that visual brief from the other clubs that informed the room.
+[![The same camera angle with four lighting and material presets](images/finishes.jpg)](README.md)
+
+The starting point was a set of Fitness Cartel photographs. They showed nested violet and white lights, exposed roof services, long free-weight walls and artwork extending above the mirrors. The table separates that visual brief from the other clubs that informed the room.
 
 | Reference                                                                                                                       | What stood out                                                              | Interpretation in Gym Paradise                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
