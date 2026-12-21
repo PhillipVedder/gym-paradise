@@ -15,6 +15,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "render:previews": "node --experimental-strip-types scripts/export-previews.mjs && node --experimental-strip-types scripts/illustrate-showcase.mjs",
     "render:catalogue": "node scripts/render-catalogue.mjs",
     "test:browser": "node scripts/test-browser.mjs",
     "test:api": "node scripts/test-api.mjs",

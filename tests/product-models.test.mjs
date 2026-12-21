@@ -118,3 +118,33 @@ await test('the library supports codes, model names and familiar machine names',
   assert.deepEqual([...searchEquipment('MB43')], ['cable']);
   assert.deepEqual([...searchEquipment('HSLE')], ['legextension']);
 });
+
+await test('GitHub previews match catalogue footprints and stay upright in STL coordinates', async () => {
+  for (const id of ['smith', 'cable', 'hslinear', 'rower']) {
+    const { width, depth, product } = PRODUCTS.find((p) => p.kind === id);
+    const file = await readFile(
+      new URL(`../docs/models/${id}.stl`, import.meta.url),
+    );
+    const triangles = file.readUInt32LE(80);
+    assert.equal(file.length, 84 + 50 * triangles, id);
+    assert.ok(triangles > 0 && triangles < 32000, id);
+    const low = [Infinity, Infinity, Infinity],
+      high = [-Infinity, -Infinity, -Infinity];
+    // Each triangle stores a normal, three XYZ vertices and two attribute bytes.
+    for (let offset = 84; offset < file.length; offset += 50) {
+      for (let i = 0; i < 9; i++) {
+        const coordinate = file.readFloatLE(offset + 12 + i * 4);
+        const axis = i % 3;
+        low[axis] = Math.min(low[axis], coordinate);
+        high[axis] = Math.max(high[axis], coordinate);
+      }
+    }
+    for (const [axis, size] of [width, depth, product.height].entries()) {
+      assert.ok(
+        Math.abs(high[axis] - low[axis] - size) < 0.001,
+        `${id} axis ${axis} differs from the product study`,
+      );
+    }
+    assert.ok(Math.abs(low[2]) < 0.001, id + ' must sit on the floor');
+  }
+});

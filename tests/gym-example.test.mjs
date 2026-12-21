@@ -1,10 +1,12 @@
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { traceShowcase } from '../scripts/showcase-paths.mjs';
+import { illustrateShowcase } from '../scripts/illustrate-showcase.mjs';
 import assert from 'node:assert/strict';
 import { EXAMPLE_LAYOUT } from '../lib/gym-example.ts';
 import {
   CATALOG,
   MAX_ITEMS,
-  bounds,
   validateLayout,
   walkable,
 } from '../lib/gym-data.ts';
@@ -35,38 +37,26 @@ await test('showcase has a clear central walkway and every piece is reachable fr
         walkable(x, z, items, room),
         `Central walkway blocked at ${x}, ${z}`,
       );
-  const visited = new Set(['0,-34']);
-  const queue = [[0, -34]];
-  for (let index = 0; index < queue.length; index++) {
-    const [x, z] = queue[index];
-    for (const [dx, dz] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      const nx = x + dx,
-        nz = z + dz,
-        key = `${nx},${nz}`;
-      if (!visited.has(key) && walkable(nx / 2, nz / 2, items, room)) {
-        visited.add(key);
-        queue.push([nx, nz]);
-      }
+  const { routes } = traceShowcase(EXAMPLE_LAYOUT);
+  for (const item of items) {
+    const path = routes.get(item.id);
+    assert.ok(path, `${item.kind} cannot be reached`);
+    assert.deepEqual(path[0], [0, -17]);
+    for (let i = 1; i < path.length; i++) {
+      const [x, z] = path[i],
+        [px, pz] = path[i - 1];
+      assert.equal(Math.abs(px - x) + Math.abs(pz - z), 0.5);
+      assert.ok(walkable(x, z, items, room));
     }
   }
-  for (const item of items) {
-    const b = bounds(item, 0.8);
-    const approaches = [
-      [item.x - b.x, item.z],
-      [item.x + b.x, item.z],
-      [item.x, item.z - b.z],
-      [item.x, item.z + b.z],
-    ];
-    assert.ok(
-      approaches.some(([x, z]) =>
-        visited.has(`${Math.round(x * 2)},${Math.round(z * 2)}`),
-      ),
-      `${item.kind} cannot be reached`,
-    );
-  }
+});
+await test('the portfolio floor plan follows the tested showcase layout', async () => {
+  const svg = await readFile(
+    new URL('../docs/images/routes.svg', import.meta.url),
+    'utf8',
+  );
+  assert.ok(
+    svg === illustrateShowcase(),
+    'Run npm run render:previews to update the floor plan',
+  );
 });
