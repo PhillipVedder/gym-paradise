@@ -40,8 +40,12 @@ SOFTWARE.
 
 `public/environments/studio.env` is from [BabylonJS Assets](https://github.com/BabylonJS/Assets/blob/master/environments/studio.env), used unchanged under CC BY 4.0. The licence is included in `public/environments/LICENSE.txt`.
 
+## Concrete surfaces
+
+[Poly Haven](https://polyhaven.com/license) releases its assets under CC0. The files in `public/finishes` named `concrete-*` come from [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001). The files named `wall*` come from [Concrete Wall 007](https://polyhaven.com/a/concrete_wall_007), with the wall colour map encoded as WebP for distribution.
+
 ## Other dependencies and assets
 
 Installed npm packages retain the notices and licences distributed in their packages. `package-lock.json` records the exact dependency versions used. Optional recognition runtimes and model weights are downloaded on demand and retain their upstream terms; those weights are not bundled in this source repository.
 
-The equipment meshes are original procedural geometry. The mural is generated project artwork. No user-provided gym photographs or Sketchfab machine meshes are redistributed. See [asset provenance](docs/assets.md) for details and sources.
+The equipment meshes are original procedural geometry. The murals are generated project artwork. No user-provided gym photographs or Sketchfab machine meshes are redistributed. See [asset provenance](docs/assets.md) for details and sources.

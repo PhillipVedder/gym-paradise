@@ -57,6 +57,8 @@ The active room and the 12 optional named copies use the same layout validator. 
 
 Orbit and Plan share a camera and floor hit tests. Plan changes to an orthographic projection, derives the projection bounds from zoom and aspect ratio, and hides all walls. Perspective mode batches the geometry of each wall independently, allowing the two nearest walls to disappear as the camera turns. Explore restores the walls and uses a separate eye-level camera with collision checks.
 
+[Gym interiors](gym-interiors.md) describes how the same fixture grid drives the ceiling mesh and shader highlights, how the renderer limits mirror resolution, and how each machine type shares a contact shadow. The layout validator fills in missing lighting, mirror, mural and lane options for older saves.
+
 ## Storage and trust boundary
 
 `gym_states` stores the validated state as JSON with an owner ID and revision. Media bytes live in R2; D1 records ownership. State writes verify that any referenced media belongs to the same owner. Private responses bypass shared caches.

@@ -7,10 +7,10 @@ import {
   Vector3,
   MeshBuilder,
   StandardMaterial,
-  DynamicTexture,
-  Texture,
   ArcRotateCamera,
   UniversalCamera,
+  Light,
+  FxaaPostProcess,
   HemisphericLight,
   DirectionalLight,
   PointLight,
@@ -31,13 +31,16 @@ import {
   type GymLayout,
   type Mode,
 } from './gym-data';
-import { roomSize, designFor } from './gym-design';
+import { createFloor } from './room-lighting';
+import { roomSize, designFor, WHITE_LIGHTS } from './gym-design';
 import {
   createBuildNavigation,
   renderScaling,
   type BuildTool,
 } from './gym-camera';
 import { createGymRoom } from './gym-room';
+import { contactShadows } from './gym-contact';
+import { equipmentLighting } from './room-lighting';
 import { createMachineFactory } from './gym-machines';
 export type PlacementPreview = {
   item: PlacedItem;
@@ -115,7 +118,7 @@ export function createGymScene(
     : ShadowGenerator.QUALITY_MEDIUM;
   shadows.bias = 0.001;
   shadows.normalBias = 0.03;
-  shadows.setDarkness(0.13);
+  shadows.setDarkness(0.17);
   const rim = new PointLight('violet wash', new Vector3(0, 4, 10), scene);
   rim.diffuse = new Color3(0.65, 0.3, 1);
   rim.intensity = 1.4;
@@ -124,11 +127,21 @@ export function createGymScene(
   cool.diffuse = new Color3(0.14, 0.48, 1);
   cool.intensity = 0.8;
   cool.range = 16;
+  // Keep a broad wash across the machines for both standard and PBR finishes.
+  rim.falloffType = cool.falloffType = Light.FALLOFF_STANDARD;
   const glow = new GlowLayer('light bloom', scene, {
     blurKernelSize: 32,
     mainTextureRatio: coarse ? 0.25 : 0.4,
   });
-  glow.intensity = 0.55;
+  glow.intensity = 0.46;
+  // Keep bloom on the actual luminaires. Emissive spill, bright windows,
+  // painted graphics and reflective metal must not bloom a second time.
+  glow.customEmissiveColorSelector = (_mesh, _sub, mat, result) => {
+    if (mat instanceof StandardMaterial && mat.metadata?.luminaire) {
+      const c = mat.emissiveColor;
+      result.set(c.r, c.g, c.b, 1);
+    } else result.set(0, 0, 0, 1);
+  };
   const material = (
     name: string,
     color: string,
@@ -143,51 +156,16 @@ export function createGymScene(
   };
   const { equipment, finish, steel, rubber, equipmentFinishes } =
     createMachineFactory(scene, shadows);
-  const floorMat = material('rubber flooring', '#d0d1d6', 0.08);
-  const noise = new DynamicTexture(
-    'subtle rubber finish',
-    { width: 256, height: 256 },
-    scene,
-    true,
-  );
-  const ctx = noise.getContext();
-  let seed = 317;
-  for (let y = 0; y < 256; y++)
-    for (let x = 0; x < 256; x++) {
-      seed = (seed * 16807) % 2147483647;
-      const n = 225 + (seed % 12);
-      ctx.fillStyle = `rgb(${n},${n + 1},${n + 4})`;
-      ctx.fillRect(x, y, 1, 1);
-    }
-  noise.update();
-  noise.wrapU = noise.wrapV = Texture.WRAP_ADDRESSMODE;
-  noise.anisotropicFilteringLevel = 8;
-  noise.uScale = 18;
-  noise.vScale = 22;
-  floorMat.diffuseTexture = noise;
+  const floorFinish = createFloor(scene);
   const floor = MeshBuilder.CreateGround(
     'gym floor',
     { width: 1, height: 1 },
     scene,
   );
-  floor.material = floorMat;
+
   floor.receiveShadows = true;
-  // A contact gradient anchors thin feet to the ground even on low-resolution shadow maps.
-  const occlusion = new DynamicTexture('contact shadow', 128, scene, true);
-  const shadowContext = occlusion.getContext() as CanvasRenderingContext2D;
-  const falloff = shadowContext.createRadialGradient(64, 64, 0, 64, 64, 64);
-  falloff.addColorStop(0, '#05020ede');
-  falloff.addColorStop(0.48, '#05020e9c');
-  falloff.addColorStop(1, '#05020e00');
-  shadowContext.fillStyle = falloff;
-  shadowContext.fillRect(0, 0, 128, 128);
-  occlusion.update();
-  const shadowMaterial = material('ambient occlusion', '#000000', 0);
-  occlusion.hasAlpha = true;
-  shadowMaterial.diffuseTexture = occlusion;
-  shadowMaterial.useAlphaFromDiffuseTexture = true;
-  shadowMaterial.disableLighting = true;
-  shadowMaterial.disableDepthWrite = true;
+  const groundMachine = contactShadows(scene);
+  const lightEquipment = equipmentLighting();
   const objects = new Map<string, TransformNode>();
   let layout: GymLayout;
   let mode: Mode = 'build';
@@ -260,6 +238,10 @@ export function createGymScene(
   walkCam.fov = 1.05;
   walkCam.setTarget(new Vector3(1.7, 1.72, 5));
   walkCam.inputs.clear();
+  if (!coarse && devicePixelRatio <= 1.25) {
+    new FxaaPostProcess('smooth steel', 1, walkCam);
+    new FxaaPostProcess('smooth plan', 1, buildCam);
+  }
   scene.activeCamera = buildCam;
 
   const selectionMat = material('selection', '#b374fa', 0, '#6c3693');
@@ -421,28 +403,47 @@ export function createGymScene(
       const size = roomSize(next),
         design = designFor(next);
       floor.scaling.set(size.width, 1, size.depth);
-      noise.uScale = size.width * 0.8;
-      noise.vScale = size.depth * 0.8;
-      floorMat.diffuseColor = Color3.FromHexString(design.floorColor);
-      floorMat.specularColor =
-        next.floor === 'concrete'
-          ? new Color3(0.3, 0.3, 0.3)
-          : new Color3(0.08, 0.08, 0.08);
-      rim.diffuse = Color3.FromHexString(design.lightColor).toLinearSpace();
-      rim.position.set(0, size.height * 0.65, size.depth * 0.38);
-      cool.position.set(
-        size.width * 0.35,
-        size.height * 0.65,
-        -size.depth * 0.2,
+      floor.material = floorFinish(size, design, next.floor ?? 'rubber');
+      const warm = Color3.FromHexString(
+        WHITE_LIGHTS[design.whiteLight],
+      ).toLinearSpace();
+      const hue = Color3.FromHexString(design.lightColor).toLinearSpace();
+      const intensity = design.brightness,
+        accent = design.accentPower;
+      key.diffuse = warm;
+      key.specular = warm;
+      key.direction.set(-0.29, -1, 0.28);
+      key.position.set(4, size.height * 2, -6);
+      key.intensity = 1.43 * intensity;
+      hemi.diffuse = Color3.Lerp(warm, Color3.White(), 0.63);
+      hemi.groundColor = Color3.Lerp(
+        new Color3(0.23, 0.24, 0.28),
+        hue,
+        0.15 * accent,
       );
-      cool.diffuse =
-        design.fixtures === 'panels'
-          ? Color3.White()
-          : new Color3(0.14, 0.48, 1);
-      hemi.intensity = 0.55 * design.brightness;
-      key.intensity = 1.08 * design.brightness;
-      rim.intensity = 1.48 * design.brightness;
-      cool.intensity = 0.66 * design.brightness;
+      hemi.intensity = 0.6 * intensity;
+      rim.diffuse = hue;
+      rim.specular = hue;
+      rim.position.set(0, size.height * 0.69, size.depth * 0.37);
+      rim.range = Math.max(13, size.width * 0.84);
+      rim.intensity = 1.18 * accent * intensity;
+      cool.position.set(
+        size.width * 0.29,
+        size.height * 0.72,
+        -size.depth * 0.22,
+      );
+      cool.diffuse = Color3.Lerp(
+        warm,
+        hue,
+        design.fixtures === 'panels' ? 0 : Math.min(0.75, 0.68 * accent),
+      );
+      cool.specular = cool.diffuse;
+      cool.range = Math.max(11, size.depth * 0.59);
+      cool.intensity = 0.72 * intensity;
+      scene.environmentIntensity = 1.08 * Math.sqrt(intensity);
+      scene.imageProcessingConfiguration.exposure =
+        1.14 * Math.pow(intensity, 0.25);
+      glow.intensity = 0.44 * Math.sqrt(intensity);
       room.update(next);
       buildCam.upperRadiusLimit =
         Math.max(
@@ -484,23 +485,12 @@ export function createGymScene(
         }
         if (!node) {
           node = equipment(item.kind, item.id, frame, upholstery);
-          const { width, depth } = equipmentSize(item);
+          const { width } = equipmentSize(item);
+          groundMachine(node, item.kind);
           if (item.legacyFit) {
             node.scaling.scaleInPlace(width / EQUIPMENT[item.kind].width);
             node.metadata.legacyFit = true;
           }
-          const shade = MeshBuilder.CreateGround(
-            'ground contact',
-            {
-              width: (width * 1.6) / node.scaling.x,
-              height: (depth * 1.6) / node.scaling.z,
-            },
-            scene,
-          );
-          shade.position.y = 0.026 / node.scaling.y;
-          shade.material = shadowMaterial;
-          shade.parent = node;
-          shade.isPickable = false;
           objects.set(item.id, node);
         }
         if (
@@ -519,6 +509,7 @@ export function createGymScene(
         node.position.set(item.x, 0, item.z);
         node.rotation.y = item.rotation;
       }
+      lightEquipment(objects.values(), size, design);
       const usedMaterials = new Set(scene.meshes.map((m) => m.material));
       for (const [key, mat] of equipmentFinishes)
         if (!usedMaterials.has(mat)) {

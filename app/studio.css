@@ -1358,3 +1358,47 @@ button svg {
     gap: 12px;
   }
 }
+
+.mural-library {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.mural-library button {
+  min-width: 0;
+  background: #202026;
+  color: #ccc9d6;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  padding: 4px 4px 6px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mural-library button[aria-pressed='true'],
+.mural-library button:hover {
+  color: #eadcff;
+  border-color: #b999ff;
+  background: #332c45;
+}
+.mural-library button span,
+.mural-library i {
+  display: block;
+  background-size: cover;
+  background-position: center;
+}
+.mural-library button span {
+  aspect-ratio: 2.5;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.mural-library i {
+  width: 50%;
+  height: 100%;
+  border-right: 2px solid #1f1d22;
+}

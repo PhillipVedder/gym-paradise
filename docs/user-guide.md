@@ -14,10 +14,11 @@ New accounts open **After Hours**, a 33-piece gym with a violet training lane. E
 
 - Dimensions: width and length 6–500 m, height 3.5–10 m. Resizing never removes machines; invalid shrinks are rejected. Placement, walking and the camera use the current dimensions.
 - Four adjustable visual presets: After hours, Bright club, Orange iron and Electric blue.
-- Industrial, tiled or open ceilings; suspended LED frames, strips or white panels; accent colour and brightness; optional daylight window panels.
-- Individual wall colours, paint/concrete/brick surfaces, rubber/concrete flooring, floor colour and seams, a mirror on any one wall.
-- Uploadable mural moved to any wall with width, height and vertical-position controls; images fit within the chosen bounds while preserving their original aspect ratio; a custom wall sign with text, colour and wall choice.
-- Movable, resizable coloured turf; default and per-piece frame/upholstery colours. Boxing ring, heavy bag stand, plyometric boxes and accessory storage added.
+- **Room & architecture** offers industrial, tiled or open ceilings and optional window panels. Use **Preview roof in Build** or enter **Explore** to see the fixtures.
+- **Lighting** offers LED frames, strips and panels. Set warm, neutral or cool white, then adjust the accent colour and intensity separately from room brightness.
+- Individual wall colours, paint/concrete/brick surfaces, rubber/concrete flooring, floor colour and seams, a live mirror with lit, framed or seamless panels on any one wall.
+- Choose **Wall art & signage** to place Full wall, Instinct, Velocity, Paradise or an upload on any wall. Adjust width, height and position without stretching the image. Set the position to 90% or higher to reserve space for a mirror below. You can also choose the text, colour and wall for a personal sign.
+- Movable, resizable coloured turf with metre marks and optional distance labels every five metres, default and per-piece frame/upholstery colours. Boxing ring, heavy bag stand, plyometric boxes and accessory storage added.
 - Customisation is validated in browser and Worker, saved with the gym, included in undo/redo and retained in portable layout exports. Existing private media remains account-bound.
 - The Sketchfab creator supplied by the user is documented under Research. Two relevant candidates are not downloadable and return no licence in the public API; no files from that collection are bundled.
 

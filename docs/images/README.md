@@ -4,6 +4,7 @@ Captured from the local Gym Paradise demo using its built-in After Hours layout.
 
 - `build.jpg`: desktop build mode at 1440 × 960.
 - `explore.jpg`: desktop first-person view at 1440 × 960.
+- `mirror.jpg` shows the end of the training lane at 1360 × 888.
 - `plan.jpg` shows the same room from above at 1440 × 960.
 - `mobile.jpg`: Chromium touch emulation at 390 × 844 CSS pixels, device scale 2.
 

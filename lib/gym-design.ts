@@ -1,6 +1,19 @@
 export type WallSide = 'back' | 'left' | 'right' | 'front';
 export type RoomSize = { width: number; depth: number; height: number };
+export const MURALS = {
+  club: { title: 'Full wall', src: '/art/instinct.webp' },
+  instinct: { title: 'Instinct', src: '/art/instinct.webp' },
+  velocity: { title: 'Velocity', src: '/art/velocity.webp' },
+  paradise: { title: 'Paradise', src: '/art/paradise.webp' },
+} as const;
+export type MuralStyle = keyof typeof MURALS;
 export type GymDesign = {
+  muralStyle: MuralStyle;
+  whiteLight: 'warm' | 'neutral' | 'cool';
+  mirrorStyle: 'seamless' | 'lit' | 'framed';
+  accentPower: number;
+  laneNumbers: boolean;
+
   wallColors: Record<WallSide, string>;
   wallFinish: 'paint' | 'concrete' | 'brick';
   ceiling: 'industrial' | 'tiles' | 'open';
@@ -32,6 +45,11 @@ export const WALL_SIDES: WallSide[] = ['back', 'left', 'right', 'front'];
 export const MAX_ROOM_DIMENSION = 500;
 export const DEFAULT_ROOM: RoomSize = { width: 22, depth: 26, height: 6 };
 export const DEFAULT_DESIGN: GymDesign = {
+  muralStyle: 'club',
+  whiteLight: 'neutral',
+  mirrorStyle: 'lit',
+  accentPower: 1,
+  laneNumbers: true,
   wallColors: {
     back: '#303139',
     left: '#303139',
@@ -126,7 +144,17 @@ export function validateRoom(value: unknown): RoomSize {
   };
 }
 export function validateDesign(value: unknown): GymDesign {
-  const d = object(value);
+  const d = { ...object(value) };
+  // Room designs saved before the material upgrade omit these controls.
+  for (const key of [
+    'muralStyle',
+    'whiteLight',
+    'mirrorStyle',
+    'laneNumbers',
+    'accentPower',
+  ] as const) {
+    if (d[key] === undefined) d[key] = DEFAULT_DESIGN[key];
+  }
   const colors = [
     'lightColor',
     'floorColor',
@@ -149,6 +177,9 @@ export function validateDesign(value: unknown): GymDesign {
     result.wallColors[side] = walls[side];
   }
   const choices = {
+    whiteLight: ['warm', 'neutral', 'cool'],
+    mirrorStyle: ['lit', 'seamless', 'framed'],
+    muralStyle: Object.keys(MURALS),
     wallFinish: ['paint', 'concrete', 'brick'],
     ceiling: ['industrial', 'tiles', 'open'],
     fixtures: ['frames', 'strips', 'panels'],
@@ -165,12 +196,13 @@ export function validateDesign(value: unknown): GymDesign {
       throw new Error('Invalid room finish.');
     Object.assign(result, { [key]: d[key] });
   }
-  for (const key of ['floorGrid', 'turf', 'sign'] as const) {
+  for (const key of ['floorGrid', 'turf', 'sign', 'laneNumbers'] as const) {
     if (typeof d[key] !== 'boolean') throw new Error('Invalid room setting.');
     result[key] = d[key];
   }
   const ranges = {
     brightness: [0.3, 2],
+    accentPower: [0, 1.6],
     artWidth: [0.2, 1],
     artHeight: [0.15, 0.65],
     artPosition: [0, 1],
@@ -215,6 +247,9 @@ export const DESIGN_PRESETS = [
     mural: false,
     design: {
       ...DEFAULT_DESIGN,
+      whiteLight: 'cool',
+      mirrorStyle: 'seamless',
+      accentPower: 0.45,
       ceiling: 'tiles',
       fixtures: 'panels',
       lightColor: '#e2edf7',
@@ -239,6 +274,8 @@ export const DESIGN_PRESETS = [
     mural: false,
     design: {
       ...DEFAULT_DESIGN,
+      whiteLight: 'warm',
+      mirrorStyle: 'framed',
       fixtures: 'strips',
       lightColor: '#f5dcc0',
       brightness: 1.2,
@@ -257,6 +294,8 @@ export const DESIGN_PRESETS = [
     mural: true,
     design: {
       ...DEFAULT_DESIGN,
+      whiteLight: 'cool',
+      muralStyle: 'velocity',
       lightColor: '#42d2dc',
       turfColor: '#7b286f',
       floorColor: '#464c57',
@@ -274,3 +313,35 @@ export function fitArtwork(
   const width = Math.min(maxWidth, maxHeight * ratio);
   return { width, height: width / ratio };
 }
+
+// Physical lens centres, spacing and offsets are also used by the floor shader.
+export function lightingGrid(room: RoomSize, fixtures: GymDesign['fixtures']) {
+  const frames = fixtures === 'frames',
+    panel = fixtures === 'panels';
+  const columns = Math.max(
+    1,
+    Math.min(12, Math.round(room.width / (panel ? 3.2 : frames ? 7.6 : 4))),
+  );
+  const rows = Math.max(
+    1,
+    Math.min(12, Math.round(room.depth / (panel ? 3.5 : frames ? 12 : 7))),
+  );
+  const dx = room.width / columns,
+    dz = room.depth / rows;
+  return {
+    columns,
+    rows,
+    dx,
+    dz,
+    width: panel ? 1.2 : frames ? Math.min(5.45, dx - 1.1) : 0.36,
+    length: panel
+      ? 2.4
+      : Math.min(frames ? 11.5 : 7, dz - (frames ? 1.7 : 0.55)),
+    y: room.height - Math.min(room.height * 0.142, panel ? 0.22 : 0.89),
+  };
+}
+export const WHITE_LIGHTS = {
+  warm: '#ffcc91',
+  neutral: '#fff2de',
+  cool: '#d0edff',
+};

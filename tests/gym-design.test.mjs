@@ -12,6 +12,8 @@ import {
   DEFAULT_DESIGN,
   DESIGN_PRESETS,
   designFor,
+  lightingGrid,
+  validateDesign,
   turfBounds,
 } from '../lib/gym-design.ts';
 import {
@@ -150,5 +152,50 @@ await test('presets preserve equipment and every turf position stays within a re
           assert.ok(Math.abs(t.x) + t.width / 2 <= room.width / 2 - 0.49);
           assert.ok(Math.abs(t.z) + t.depth / 2 <= room.depth / 2 - 0.49);
         }
+  }
+});
+
+await test('existing rooms gain material defaults while explicit finishes survive saves', () => {
+  const old = structuredClone(DEFAULT_DESIGN);
+  const changes = {
+    muralStyle: 'velocity',
+    accentPower: 0,
+    laneNumbers: false,
+    whiteLight: 'warm',
+    mirrorStyle: 'framed',
+  };
+  for (const key of Object.keys(changes)) delete old[key];
+  assert.deepEqual(validateDesign(old), DEFAULT_DESIGN);
+  const custom = { ...old, ...changes };
+  assert.deepEqual(
+    validateLayout({ ...DEFAULT_LAYOUT, design: custom }).design,
+    custom,
+  );
+  for (const invalid of [
+    { muralStyle: '../image' },
+    { whiteLight: null },
+    { mirrorStyle: 'chrome' },
+    { accentPower: -0.01 },
+    { accentPower: 1.61 },
+    { laneNumbers: 'yes' },
+  ]) {
+    assert.throws(() => validateDesign({ ...custom, ...invalid }));
+  }
+});
+
+await test('fixtures divide the full floor and stay inside the ceiling with bounded bay counts', () => {
+  for (const r of [
+    DEFAULT_ROOM,
+    { width: 6, depth: 6, height: 3.5 },
+    { width: 500, depth: 499, height: 10 },
+  ]) {
+    for (const type of ['frames', 'panels', 'strips']) {
+      const grid = lightingGrid(r, type);
+      assert.ok(grid.columns * grid.rows <= 144);
+      assert.ok(Math.abs(grid.dx * grid.columns - r.width) < 1e-6);
+      assert.ok(Math.abs(grid.dz * grid.rows - r.depth) < 1e-6);
+      assert.ok(grid.width < grid.dx && grid.length < grid.dz);
+      assert.ok(grid.y < r.height && grid.y > 2.3);
+    }
   }
 });

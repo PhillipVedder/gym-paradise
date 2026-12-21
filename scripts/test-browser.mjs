@@ -34,6 +34,15 @@ try {
       isMobile: phone,
     });
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (
+        m.type() === 'error' &&
+        /unable to compile effect|shader error|error compiling|failed to compile/i.test(
+          m.text(),
+        )
+      )
+        errors.push(m.text().slice(0, 350));
+    });
     page.on('response', (r) => {
       if (r.status() >= 400 && r.url().startsWith(origin))
         errors.push(`${r.status()} ${r.url()}`);
@@ -111,6 +120,23 @@ try {
     await press('Favourites only');
     assert.equal(await page.locator('.equipment-card').count(), 1);
     await press('Favourites only');
+    await press('Style');
+    const section = (title) =>
+      page.locator('.custom-section summary', { hasText: title });
+    await section('Wall art & signage').click();
+    await press('Velocity');
+    await page
+      .locator('.mural-library button[aria-pressed="true"]', {
+        hasText: 'Velocity',
+      })
+      .waitFor();
+    await press('Undo last change');
+    await page
+      .locator('.mural-library button[aria-pressed="true"]', {
+        hasText: 'Full wall',
+      })
+      .waitFor({ state: 'attached' });
+    await press('Equipment');
     await press('Layouts');
     if (!phone) {
       await page.getByLabel('Layout name').fill('First design');

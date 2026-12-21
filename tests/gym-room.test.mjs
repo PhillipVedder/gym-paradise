@@ -168,3 +168,84 @@ await test('orbit cuts away the near walls, plan clears every wall and Explore r
     engine.dispose();
   }
 });
+
+await test('low ceilings keep the high mural clear of the glass and Plan always hides the roof', () => {
+  const { scene, engine, room } = fixture();
+  try {
+    const layout = {
+      ...DEFAULT_LAYOUT,
+      items: [],
+      mural: true,
+      room: { width: 14, depth: 10, height: 3.5 },
+      design: structuredClone(DEFAULT_DESIGN),
+    };
+    room.update(layout);
+    function box(name) {
+      const m = scene.meshes.find((m) => m.material?.name === name);
+      m.computeWorldMatrix(true);
+      return m.getBoundingInfo().boundingBox;
+    }
+    const glass = box('wall mirror'),
+      art = box('wall artwork');
+    assert.ok(glass.maximumWorld.y > 1.8);
+    assert.ok(art.minimumWorld.y > glass.maximumWorld.y);
+    assert.ok(
+      Math.abs(art.extendSizeWorld.x / art.extendSizeWorld.y - 3) < 0.001,
+    );
+    const reflection = scene
+      .getMaterialByName('wall mirror')
+      .reflectionTexture.getSize();
+    assert.ok(
+      Math.abs(
+        reflection.width / reflection.height -
+          engine.getRenderWidth() / engine.getRenderHeight(),
+      ) < 0.01,
+    );
+    assert.ok(reflection.width * reflection.height <= 631000);
+    const shell = scene.getTransformNodeByName('cutaway walls and ceiling');
+    room.setCeilingVisible(true);
+    assert.ok(shell.isEnabled());
+    room.viewFrom(0, 1, true);
+    assert.equal(shell.isEnabled(), false);
+    room.setMode('explore');
+    assert.ok(shell.isEnabled());
+    room.update({
+      ...layout,
+      design: { ...layout.design, muralStyle: 'velocity' },
+    });
+    assert.equal(
+      scene.getMaterialByName('wall artwork').diffuseTexture.url,
+      '/art/velocity.webp',
+    );
+    room.update({ ...layout, muralId: 'private-image' });
+    assert.equal(
+      scene.getMaterialByName('wall artwork').diffuseTexture.url,
+      '/api/media/private-image',
+    );
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});
+await test('floor finish scales in metres and reuses maps after switching finishes', async () => {
+  const { scene, engine } = fixture();
+  try {
+    const { createFloor } = await import('../lib/room-lighting.ts');
+    const floor = createFloor(scene);
+    const r = { width: 8, depth: 12, height: 4 };
+    const concrete = floor(r, DEFAULT_DESIGN, 'concrete');
+    assert.equal(concrete.albedoTexture.uScale, 2);
+    assert.equal(concrete.bumpTexture.vScale, 3);
+    const count = scene.textures.length;
+    const rubber = floor(r, DEFAULT_DESIGN, 'rubber');
+    const next = floor({ ...r, width: 16 }, DEFAULT_DESIGN, 'concrete');
+    assert.equal(next, concrete);
+    assert.equal(next.metallicTexture.uScale, 4);
+    assert.equal(next.bumpTexture.uScale, 4);
+    assert.notEqual(rubber, concrete);
+    assert.equal(count, scene.textures.length);
+  } finally {
+    scene.dispose();
+    engine.dispose();
+  }
+});

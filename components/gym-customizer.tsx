@@ -21,6 +21,8 @@ import {
   MAX_ROOM_DIMENSION,
   WALL_SIDES,
   DESIGN_PRESETS,
+  MURALS,
+  type MuralStyle,
   type GymDesign,
   type WallSide,
 } from '@/lib/gym-design';
@@ -279,6 +281,7 @@ export function GymCustomizer({
   const range = (
     label: string,
     key:
+      | 'accentPower'
       | 'brightness'
       | 'artWidth'
       | 'artHeight'
@@ -398,7 +401,14 @@ export function GymCustomizer({
             ]}
             onChange={(v) => set('fixtures', v as GymDesign['fixtures'])}
           />
+          <Select
+            label="White light"
+            value={d.whiteLight}
+            options={['warm', 'neutral', 'cool']}
+            onChange={(v) => set('whiteLight', v as GymDesign['whiteLight'])}
+          />
           {color('Accent colour', 'lightColor')}
+          {range('Accent intensity', 'accentPower', 0, 1.6)}
           {range('Room brightness', 'brightness', 0.3, 2)}
         </Section>
         <Section
@@ -444,6 +454,20 @@ export function GymCustomizer({
             options={['none', ...WALL_SIDES]}
             onChange={(v) => set('mirrorWall', v as GymDesign['mirrorWall'])}
           />
+          {d.mirrorWall !== 'none' && (
+            <Select
+              label="Mirror finish"
+              value={d.mirrorStyle}
+              options={[
+                ['lit', 'Backlit panels'],
+                ['seamless', 'Edge to edge'],
+                ['framed', 'Steel frames'],
+              ]}
+              onChange={(v) =>
+                set('mirrorStyle', v as GymDesign['mirrorStyle'])
+              }
+            />
+          )}
         </Section>
         <Section
           title="Wall art & signage"
@@ -454,6 +478,37 @@ export function GymCustomizer({
             checked={layout.mural}
             onChange={(v) => onChange({ ...layout, mural: v })}
           />
+          <fieldset className="mural-library" aria-label="Mural collection">
+            {(Object.keys(MURALS) as MuralStyle[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={
+                  layout.mural && !layout.muralId && d.muralStyle === id
+                }
+                onClick={() =>
+                  onChange({
+                    ...layout,
+                    mural: true,
+                    muralId: undefined,
+                    design: { ...d, muralStyle: id },
+                  })
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundImage: `url(${MURALS[id].src})` }}
+                >
+                  {id === 'club' && (
+                    <i
+                      style={{ backgroundImage: `url(${MURALS.velocity.src})` }}
+                    />
+                  )}
+                </span>
+                {MURALS[id].title}
+              </button>
+            ))}
+          </fieldset>
           <Select
             label="Artwork wall"
             value={d.artWall}
@@ -483,7 +538,14 @@ export function GymCustomizer({
           {layout.muralId && (
             <button
               className="custom-link"
-              onClick={() => onChange({ ...layout, muralId: undefined })}
+              onClick={() =>
+                onChange({
+                  ...layout,
+                  muralId: undefined,
+                  mural: true,
+                  design: { ...d, muralStyle: 'paradise' },
+                })
+              }
             >
               Use Paradise original artwork
             </button>
@@ -521,6 +583,11 @@ export function GymCustomizer({
             label="Show turf lane"
             checked={d.turf}
             onChange={(v) => set('turf', v)}
+          />
+          <Toggle
+            label="Distance numbers"
+            checked={d.laneNumbers}
+            onChange={(v) => set('laneNumbers', v)}
           />
           {color('Turf colour', 'turfColor')}
           {range('Lane width', 'turfWidth', 1, 5, (n) => `${n.toFixed(2)} m`)}

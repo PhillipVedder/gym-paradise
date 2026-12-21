@@ -31,6 +31,8 @@ Desktop Chromium and phone-sized Chromium touch emulation have been used to insp
 - Preview placement, collision feedback, cancelling, bin deletion and Undo.
 - Orbit/pan, zoom, two-finger gestures, and room/art resizing.
 - Customisation dialogs, layout persistence and the mobile catalogue.
+- Mural selection and undo at both widths. Shader compilation errors reported to the browser console fail the smoke test.
+- Visual review of the four presets in Explore, including the mirrored wall, floor and machine contact shadows.
 
 The [browser smoke test](../scripts/test-browser.mjs) exercises the production build with a separate temporary local account. It checks desktop dragging, touch placement, rotation, undo and redo, favourites, delayed saves, named copies, reloads and mode changes. See [development](development.md) for browser setup. Run `npm run test:browser` after `npm run build`. This is an optional local check outside the default CI workflow.
 

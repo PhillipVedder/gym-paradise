@@ -24,7 +24,7 @@ Owning a private gym is a long-term ambition of mine. I wanted to put the machin
 
 - **Build** from 42 equipment types. Drag a preview onto the floor, rotate it, check the fit and keep up to 12 named layouts. Switch to Plan to check spacing from above.
 - **Inspect** [all 42 models](docs/product-models.md) in 3D. Find a Hammer Strength or Technogym machine by product code, rotate it and check the footprint before placing it.
-- **Style** the room with your own wall art, lighting, signage, mirrors, flooring, turf and machine finishes.
+- **Style** the [gym interior](docs/gym-interiors.md) with suspended lights, live mirrors, measured turf, rubber or concrete flooring, and your own wall art.
 - **Explore** at eye level with touch controls or a keyboard. Record a walk-through in landscape or vertical 9:16, review it and download or share it on supported devices.
 - **Collect** a real machine using a photo and model notes. Optional text recognition and image suggestions help match it with a similar model.
 - **Train** by tapping a nearby machine to log your sets. Compare weight and reps for the same exercise and unit over time.
@@ -90,7 +90,8 @@ Physical iPhone Safari testing, accessible alternatives to more canvas interacti
 
 - [User guide](docs/user-guide.md) — controls and current feature boundaries.
 - [Equipment research](docs/equipment-research.md) — primary-source examples from 23 gym chains and destinations.
-- [Asset provenance](docs/assets.md) — procedural equipment, generated mural, and attributed reflections.
+- [Gym interiors](docs/gym-interiors.md) — how real clubs informed the room, lighting and materials.
+- [Asset provenance](docs/assets.md) — equipment geometry, murals, scanned surfaces and reflections.
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 Built by **[Phillip Vedder](https://github.com/PhillipVedder)** through iterative, AI-assisted development. This repository records the implementation, design decisions, tests, and remaining limitations.

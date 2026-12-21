@@ -10,15 +10,20 @@ import {
   MirrorTexture,
   Plane,
   type AbstractMesh,
+  type Material,
 } from '@babylonjs/core';
 import {
   designFor,
   fitArtwork,
   roomSize,
-  turfBounds,
+  MURALS,
+  WHITE_LIGHTS,
   WALL_SIDES,
   type WallSide,
 } from './gym-design.ts';
+import { buildCeiling } from './gym-ceiling.ts';
+import { surface } from './room-lighting.ts';
+import { finishMap, laneFinish, mapWall, spotTexture } from './gym-surfaces.ts';
 import type { GymLayout, Mode } from './gym-data';
 
 /** Room geometry is rebuilt only when its shape changes; textures and materials are reused. */
@@ -27,15 +32,37 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
     const m = new StandardMaterial(name, scene);
     m.diffuseColor = Color3.FromHexString(color);
     m.specularColor = Color3.FromHexString('#222222');
-    if (glow) m.emissiveColor = m.diffuseColor;
+    if (glow) {
+      m.emissiveColor = m.diffuseColor;
+      m.disableLighting = true;
+      m.metadata = { luminaire: true };
+    }
     return m;
   };
   const structure = material('roof metal', '#22272d');
-  const roof = material('ceiling panels', '#4d5056');
+  const roof = surface(
+    scene,
+    'corrugated steel',
+    'deck.webp',
+    'deck-normal.webp',
+    0.55,
+    0.51,
+    2.85,
+  );
+  const metal = material('brushed zinc', '#737781');
+  metal.specularColor = new Color3(0.5, 0.53, 0.59);
+  const trim = material('anodised aluminium', '#a5abb1');
+  const black = material('recessed channel', '#111419');
+  const wash = material('gallery spots', '#000000');
+  wash.diffuseTexture = spotTexture(scene);
+  wash.useAlphaFromDiffuseTexture = true;
+  wash.disableLighting = true;
+  wash.disableDepthWrite = true;
+  wash.alphaMode = 1;
+  const lane = laneFinish(scene);
   const light = material('custom accent lights', '#b477ed', true);
   const white = material('neutral ceiling lights', '#dce6ef', true);
-  const marking = material('track markings', '#e5e7ed');
-  const turf = material('custom turf', '#422364');
+
   // One gradient serves both the strips and the pool of light beside each wall.
   const beamMap = new DynamicTexture(
     'cove falloff',
@@ -57,7 +84,7 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
   spill.disableLighting = true;
   spill.disableDepthWrite = true;
   spill.backFaceCulling = false;
-  spill.alphaMode = 2;
+  spill.alphaMode = 1;
   const brick = new DynamicTexture(
     'brick finish',
     { width: 256, height: 256 },
@@ -74,33 +101,21 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
     }
   brick.update();
   brick.wrapU = brick.wrapV = Texture.WRAP_ADDRESSMODE;
-  brick.uScale = 9;
-  brick.vScale = 2;
-  const concrete = new DynamicTexture(
-    'wall concrete',
-    { width: 128, height: 128 },
-    scene,
-    true,
-  );
-  const cc = concrete.getContext();
-  let seed = 431;
-  for (let y = 0; y < 128; y++)
-    for (let x = 0; x < 128; x++) {
-      seed = (seed * 16807) % 2147483647;
-      const v = 192 + (seed % 36);
-      cc.fillStyle = `rgb(${v},${v},${v})`;
-      cc.fillRect(x, y, 1, 1);
-    }
-  concrete.update();
-  concrete.wrapU = concrete.wrapV = Texture.WRAP_ADDRESSMODE;
-  concrete.uScale = 8;
-  concrete.vScale = 2;
+  const concrete = finishMap('wall.webp', scene, 1.62);
+  const relief = finishMap('wall-nor_gl.jpg', scene, 0.41);
+  relief.gammaSpace = false;
   const walls = Object.fromEntries(
     WALL_SIDES.map((s) => [s, material(`${s} wall finish`, '#303139')]),
   ) as Record<WallSide, StandardMaterial>;
   const art = material('wall artwork', '#ffffff');
   art.specularColor = Color3.Black();
-  art.emissiveColor = new Color3(0.17, 0.17, 0.17);
+  const wings = material('painted athletes', '#ffffff');
+  wings.specularColor = Color3.Black();
+  wings.diffuseTexture = new Texture(MURALS.velocity.src, scene);
+  for (const m of [art, wings]) {
+    m.disableLighting = true;
+    m.emissiveColor = Color3.White();
+  }
   let artSource = '';
   let artAspect = 3;
   let lastLayout: GymLayout | undefined;
@@ -117,17 +132,73 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
   sign.disableLighting = true;
   sign.backFaceCulling = false;
   let signKey = '';
-  const glass = material('daylight glazing', '#7999b0', true);
-  glass.emissiveColor = new Color3(0.25, 0.34, 0.44);
-  const mirror = material('wall mirror', '#161b22');
-  const reflection = new MirrorTexture(
-    'room reflection',
-    coarse ? 256 : 512,
+  const glass = material('daylight glazing', '#7999b0');
+  glass.disableLighting = true;
+  const pane = new DynamicTexture(
+    'frosted windows',
+    { width: 32, height: 128 },
     scene,
     true,
   );
-  reflection.refreshRate = 1;
-  reflection.level = 0.86;
+  const windowCtx = pane.getContext();
+  for (let i = 0; i < 128; i++) {
+    const v = i / 127,
+      n = Math.floor(193 + Math.sin(2.6 * v) * 55);
+    windowCtx.fillStyle = `rgb(${n - 26},${n - 11},${n})`;
+    windowCtx.fillRect(0, i, 32, 1);
+  }
+  pane.update();
+  glass.diffuseTexture = pane;
+  glass.emissiveColor = new Color3(0.69, 0.77, 0.87);
+  const exitMap = new DynamicTexture(
+    'exit lettering',
+    { width: 256, height: 96 },
+    scene,
+    true,
+  );
+  const ec = exitMap.getContext() as CanvasRenderingContext2D;
+  ec.fillStyle = '#008351';
+  ec.fillRect(0, 0, 256, 96);
+  ec.font = 'bold 72px sans-serif';
+  ec.fillStyle = '#ffffff';
+  ec.textAlign = 'center';
+  ec.textBaseline = 'middle';
+  ec.fillText('EXIT', 128, 52);
+  exitMap.update();
+  const exitSign = material('exit sign', '#ffffff', true);
+  exitSign.diffuseTexture = exitMap;
+  const mirror = material('wall mirror', '#161b22');
+  mirror.disableLighting = true;
+  mirror.emissiveColor = new Color3(0.046, 0.049, 0.055);
+  mirror.specularColor = Color3.Black();
+  // A square low-resolution target stretches pixels across a widescreen wall.
+  // Match the actual drawing buffer aspect and cap the cost on touch devices.
+  const engine = scene.getEngine();
+  const sizeForMirror = () => {
+    const width = Math.max(1, engine.getRenderWidth(true)),
+      height = Math.max(1, engine.getRenderHeight(true));
+    const ratio = Math.min(
+      1,
+      Math.sqrt((coarse ? 630000 : 1540000) / (width * height)),
+    );
+    return {
+      width: Math.max(1, Math.round(width * ratio)),
+      height: Math.max(1, Math.round(height * ratio)),
+    };
+  };
+  const reflection = new MirrorTexture(
+    'room reflection',
+    sizeForMirror(),
+    scene,
+    false,
+  );
+  const resizeObserver = engine.onResizeObservable.add(() =>
+    reflection.resize(sizeForMirror()),
+  );
+  scene.onDisposeObservable.addOnce(() =>
+    engine.onResizeObservable.remove(resizeObserver),
+  );
+  reflection.level = 0.99;
   mirror.reflectionTexture = reflection;
   let roomRoot = new TransformNode('custom room', scene);
   let cutaway = new TransformNode('cutaway walls and ceiling', scene);
@@ -141,6 +212,7 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
     plan = false;
   const faces = new Map<WallSide, AbstractMesh[]>();
   function refreshWalls() {
+    cutaway.setEnabled(mode === 'explore' || (!plan && showCeiling));
     for (const [side, parts] of faces) {
       const near =
         side === 'front'
@@ -168,9 +240,8 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
   }
   const setMode = (next: Mode) => {
     mode = next;
-    cutaway.setEnabled(mode === 'explore' || showCeiling);
     for (const mesh of cutaway.getChildMeshes()) {
-      const opaqueShell = mesh.material === structure || mesh.material === roof;
+      const opaqueShell = mesh.material !== light && mesh.material !== white;
       mesh.visibility =
         mode === 'build' && showCeiling && opaqueShell ? 0.14 : 1;
     }
@@ -197,34 +268,50 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       h = r.height;
     for (const side of WALL_SIDES) {
       walls[side].diffuseColor = Color3.FromHexString(d.wallColors[side]);
+      walls[side].emissiveColor = walls[side].diffuseColor.scale(
+        0.32 * Math.sqrt(d.brightness),
+      );
       walls[side].diffuseTexture =
         d.wallFinish === 'brick'
           ? brick
           : d.wallFinish === 'concrete'
             ? concrete
             : null;
+      walls[side].bumpTexture = d.wallFinish === 'concrete' ? relief : null;
+      walls[side].specularColor = new Color3(0.025, 0.028, 0.033);
     }
-    roof.diffuseColor = Color3.FromHexString(
-      d.ceiling === 'tiles' ? '#babdc1' : '#4d5056',
+    const whitePoint = Color3.FromHexString(WHITE_LIGHTS[d.whiteLight]);
+    const accent = Color3.FromHexString(d.lightColor);
+    roof.scale(w, depth);
+    roof.lighting.configure(r, d, 'roof');
+    roof.mat.albedoColor = new Color3(0.19, 0.205, 0.235);
+    roof.mat.environmentIntensity = 0.52 * Math.sqrt(d.brightness);
+    lane.update(r, d);
+    light.emissiveColor = Color3.Lerp(
+      accent,
+      accent.toLinearSpace(),
+      0.74,
+    ).scale(1.69 * d.accentPower * Math.sqrt(d.brightness));
+    spill.emissiveColor = accent
+      .toLinearSpace()
+      .scale(d.accentPower * d.brightness);
+    spill.alpha = 0.56;
+    wash.emissiveColor = whitePoint.scale(0.64 * d.brightness);
+    wash.alpha = 0.69;
+    white.emissiveColor = whitePoint.scale(1.3 * Math.sqrt(d.brightness));
+    art.emissiveColor = wings.emissiveColor = Color3.White().scale(
+      0.9 + 0.08 * d.brightness,
     );
-    light.diffuseColor = Color3.FromHexString(d.lightColor);
-    light.emissiveColor = light.diffuseColor
-      .toLinearSpace()
-      .scale(2.4 * d.brightness);
-    spill.emissiveColor = light.diffuseColor
-      .toLinearSpace()
-      .scale(1.1 * d.brightness);
-    spill.alpha = 0.39;
-    white.emissiveColor = Color3.FromHexString('#dce6ef').scale(d.brightness);
-    turf.diffuseColor = Color3.FromHexString(d.turfColor);
     const src = layout.muralId
       ? `/api/media/${layout.muralId}`
-      : '/art/paradise-mural.png';
+      : MURALS[d.muralStyle].src;
     if (src !== artSource) {
       art.diffuseTexture?.dispose();
       artSource = src;
       const texture = new Texture(src, scene);
       art.diffuseTexture = texture;
+      texture.anisotropicFilteringLevel = 8;
+      if (!layout.muralId) artAspect = 3;
       const resizeArt = () => {
         if (artSource !== src || !lastLayout || scene.isDisposed) return;
         const size = texture.getSize();
@@ -249,6 +336,8 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       sc.font = `italic 800 ${Math.min(178, (178 * 1950) / Math.max(1, measured))}px "Barlow Condensed",sans-serif`;
       sc.textAlign = 'center';
       sc.textBaseline = 'middle';
+      sc.shadowColor = d.signColor;
+      sc.shadowBlur = 18;
       sc.fillStyle = d.signColor;
       sc.fillText(d.signText, 1024, 128);
       signTexture.update();
@@ -258,8 +347,11 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       r,
       d.ceiling,
       d.fixtures,
-      d.floorGrid,
       d.mirrorWall,
+      d.mirrorStyle,
+      d.muralStyle,
+      d.laneNumbers,
+      d.wallFinish,
       layout.mural,
       !!layout.muralId,
       d.artWall,
@@ -316,15 +408,22 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       pw: number,
       ph: number,
       y: number,
-      mat: StandardMaterial,
+      mat: Material,
       offset = 0,
       inset = 0.11,
+      thickness = 0,
     ) => {
-      const m = MeshBuilder.CreatePlane(
-        name,
-        { width: pw, height: ph, sideOrientation: Mesh.DOUBLESIDE },
-        scene,
-      );
+      const m = thickness
+        ? MeshBuilder.CreateBox(
+            name,
+            { width: pw, height: ph, depth: thickness },
+            scene,
+          )
+        : MeshBuilder.CreatePlane(
+            name,
+            { width: pw, height: ph, sideOrientation: Mesh.DOUBLESIDE },
+            scene,
+          );
       if (side === 'back') m.position.set(offset, y, depth / 2 - inset);
       if (side === 'front') {
         m.position.set(-offset, y, -depth / 2 + inset);
@@ -346,27 +445,22 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
     box('floor foundation', [w + 0.2, 0.2, depth + 0.2], [0, -0.13, 0]);
     for (const side of WALL_SIDES) {
       const lateral = side === 'left' || side === 'right';
-      registerWall(
-        box(
-          `${side} wall`,
-          lateral ? [0.16, h, depth] : [w, h, 0.16],
-          [
-            side === 'left'
-              ? -w / 2 - 0.08
-              : side === 'right'
-                ? w / 2 + 0.08
-                : 0,
-            h / 2,
-            side === 'front'
-              ? -depth / 2 - 0.08
-              : side === 'back'
-                ? depth / 2 + 0.08
-                : 0,
-          ],
-          walls[side],
-        ),
-        side,
+      const shell = box(
+        `${side} wall`,
+        lateral ? [0.16, h, depth] : [w, h, 0.16],
+        [
+          side === 'left' ? -w / 2 - 0.08 : side === 'right' ? w / 2 + 0.08 : 0,
+          h / 2,
+          side === 'front'
+            ? -depth / 2 - 0.08
+            : side === 'back'
+              ? depth / 2 + 0.08
+              : 0,
+        ],
+        walls[side],
       );
+      registerWall(shell, side);
+      mapWall(shell, sideWidth(side), h, d.wallFinish === 'brick' ? 1.45 : 4);
       const length = sideWidth(side);
       panel('wall skirting', side, length, 0.15, 0.08, structure);
       panel('ceiling reveal', side, length, 0.34, h - 0.17, structure);
@@ -374,29 +468,56 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       panel('upper wash', side, length, 0.68, h - 0.34, spill, 0, 0.135);
       panel('plinth strip', side, length, 0.048, 0.15, light, 0, 0.124);
       panel('plinth wash', side, length, 0.62, 0.31, spill, 0, 0.126);
-      if (side !== d.mirrorWall) {
-        const bays = Math.min(24, Math.ceil(length / 4.5));
-        for (let i = 0; i < bays; i++) {
-          const centre = -length / 2 + ((i + 0.5) * length) / bays;
+      const bays = Math.min(30, Math.max(2, Math.round(length / 4.2)));
+      const artHere = layout.mural && d.artWall === side;
+      for (let i = 0; i < bays; i++) {
+        const mid = -length / 2 + ((i + 0.5) * length) / bays;
+        const post = mid - length / (2 * bays) + 0.11;
+        if (side !== d.mirrorWall) {
           panel(
-            'column',
+            'wall pilaster',
             side,
-            0.32,
-            h - 0.35,
-            (h - 0.35) / 2,
+            0.206,
+            h - 0.17,
+            h * 0.5,
             structure,
-            centre,
-            0.07,
+            post,
+            0.039,
+            0.076,
           );
           panel(
-            'column reveal',
+            'metal return',
             side,
-            0.055,
-            h * 0.73,
-            h * 0.48,
-            light,
-            centre - 0.105,
-            0.095,
+            0.026,
+            h - 0.27,
+            h * 0.5,
+            metal,
+            post + 0.085,
+            0.077,
+            0.009,
+          );
+          if (i % 2 === 0)
+            panel(
+              'recessed vertical',
+              side,
+              0.031,
+              h * 0.65,
+              h * 0.46,
+              light,
+              post - 0.047,
+              0.086,
+            );
+        }
+        if (!artHere || side !== d.mirrorWall) {
+          panel(
+            'spot wash',
+            side,
+            length / bays,
+            h * 0.84,
+            h * 0.5,
+            wash,
+            mid,
+            0.102,
           );
         }
       }
@@ -422,64 +543,82 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
         uv[i] = 0.5 * uv[i] + (side === 'back' || side === 'right' ? 0 : 0.5);
       pool.setVerticesData('uv', uv);
     }
-    if (d.floorGrid) {
-      for (let x = -w / 2 + 2; x < w / 2; x += Math.max(2, w / 120))
-        box('floor seam', [0.015, 0.003, depth], [x, 0.003, 0]);
-      for (let z = -depth / 2 + 2; z < depth / 2; z += Math.max(2, depth / 120))
-        box('floor seam', [w, 0.003, 0.015], [0, 0.003, z]);
-    }
-    if (d.turf) {
-      const t = turfBounds(r, d);
-      box('training turf', [t.width, 0.012, t.depth], [t.x, 0.012, t.z], turf);
-      for (const side of [-1, 1])
-        box(
-          'track boundary',
-          [0.035, 0.004, t.depth],
-          [t.x + side * (t.width / 2 - 0.04), 0.021, t.z],
-          marking,
-        );
-      for (
-        let z = -t.depth / 2 + 0.4;
-        z < t.depth / 2 - 0.1;
-        z += Math.max(1, Math.ceil(t.depth / 160))
-      )
-        for (const side of [-1, 1])
-          box(
-            'metre track marking',
-            [0.24, 0.004, 0.04],
-            [t.x + side * (t.width / 2 - 0.16), 0.021, t.z + z],
-            marking,
-          );
-    }
+    if (d.turf) lane.build(roomRoot, r, d);
+    const mirrorHeight = Math.min(2.45, Math.max(1.94, h * 0.42));
     mirrorEnabled = d.mirrorWall !== 'none';
     if (d.mirrorWall !== 'none') {
       const side = d.mirrorWall,
         length = sideWidth(side) - 0.2,
         count = Math.min(32, Math.ceil(length / 2)),
-        mh = Math.min(2.45, h * 0.42);
-      for (let i = 0; i < count; i++)
+        mh = mirrorHeight;
+      const framed = d.mirrorStyle === 'framed',
+        lit = d.mirrorStyle === 'lit';
+      panel(
+        'mirror backing',
+        side,
+        length,
+        mh + 0.065,
+        mh / 2 + 0.126,
+        black,
+        0,
+        0.128,
+      );
+      for (let i = 0; i < count; i++) {
+        const left = -length / 2 + (length / count) * i;
+        const gap = framed ? 0.063 : lit ? 0.017 : 0.006;
         panel(
           'mirror panel',
           side,
-          length / count - 0.025,
+          length / count - gap,
           mh,
           mh / 2 + 0.12,
           mirror,
-          -length / 2 + (length / count) * (i + 0.5),
+          left + length / count / 2,
           0.14,
         );
-      panel('mirror lower light', side, length, 0.035, 0.08, light, 0, 0.16);
-      panel(
-        'mirror upper light',
-        side,
-        length,
-        0.045,
-        mh + 0.18,
-        light,
-        0,
-        0.16,
-      );
-      panel('mirror wash', side, length, 1.3, mh + 0.18, spill, 0, 0.17);
+        if (i > 0) {
+          panel(
+            'mirror bevel',
+            side,
+            framed ? 0.041 : 0.009,
+            mh,
+            mh / 2 + 0.12,
+            framed ? structure : metal,
+            left,
+            0.146,
+          );
+          if (lit && i % 3 === 0) {
+            panel(
+              'mirror channel',
+              side,
+              0.081,
+              mh,
+              mh / 2 + 0.12,
+              black,
+              left,
+              0.149,
+            );
+            panel(
+              'illuminated mullion',
+              side,
+              0.027,
+              mh - 0.08,
+              mh / 2 + 0.12,
+              white,
+              left,
+              0.154,
+            );
+          }
+        }
+      }
+      for (const rail of [0.11, mh + 0.145]) {
+        panel('mirror trim', side, length, 0.041, rail, metal, 0, 0.151);
+        if (lit) {
+          const at = rail < 1 ? rail - 0.039 : rail + 0.037;
+          panel('mirror light', side, length, 0.032, at, light, 0, 0.16);
+          panel('mirror wash', side, length, 1.13, at, spill, 0, 0.171);
+        }
+      }
       // The room must be on the negative side of Babylon's clip plane.
       reflection.mirrorPlane =
         side === 'back'
@@ -491,66 +630,68 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
               : new Plane(1, 0, 0, 0.14 - w / 2);
     }
     if (layout.mural) {
+      const wall = d.artWall;
+      const span = (sideWidth(wall) - 0.36) * d.artWidth;
+      const panoramic = !layout.muralId && d.muralStyle === 'club';
+      // Keep the high mural setting above the mirror even in low garages.
+      const clearance =
+        wall === d.mirrorWall && d.artPosition >= 0.9
+          ? h - 0.2 - (mirrorHeight + 0.17) / d.artPosition
+          : h;
       const fitted = fitArtwork(
-        (sideWidth(d.artWall) - 0.3) * d.artWidth,
-        h * d.artHeight,
+        span,
+        Math.min(h * d.artHeight, clearance),
         artAspect,
       );
-      const ah = fitted.height,
-        ay = ah / 2 + 0.1 + (h - ah - 0.2) * d.artPosition;
-      if (!layout.muralId && d.artWidth === 1) {
-        // Continue the in-house mural into the wings without stretching it.
-        const spare = (sideWidth(d.artWall) - fitted.width) / 2 - 0.2;
-        if (spare > 1.6 && spare <= fitted.width)
-          for (const side of [-1, 1]) {
-            const wing = panel(
-              'mural wing',
-              d.artWall,
-              spare,
-              ah,
-              ay,
-              art,
-              side * (fitted.width / 2 + spare / 2 + 0.08),
-              0.18,
-            );
-            const uv = wing.getVerticesData('uv')!;
-            for (let i = 0; i < uv.length; i += 2) {
-              const portion = Math.min(1, spare / fitted.width);
-              uv[i] = side < 0 ? (1 - uv[i]) * portion : 1 - uv[i] * portion;
-            }
-            wing.setVerticesData('uv', uv);
-          }
+      const ah = fitted.height;
+      const ay = ah / 2 + 0.1 + (h - ah - 0.2) * d.artPosition;
+      const gap = 0.055;
+      // Two distinct cropped portraits flank the central painting. Set the
+      // UV window from the physical aspect, never squeeze it to fill the wall.
+      const wingWidth = Math.min((span - fitted.width) / 2 - gap, ah * 1.5);
+      const triptych = panoramic && wingWidth > 0.69 * ah;
+      const total = triptych
+        ? fitted.width + 2 * (wingWidth + gap)
+        : fitted.width;
+      panel('art recess', wall, total + 0.094, ah + 0.098, ay, black, 0, 0.171);
+      panel('statement wall art', wall, fitted.width, ah, ay, art, 0, 0.18);
+      if (triptych) {
+        for (const s of [-1, 1]) {
+          const px = s * ((fitted.width + wingWidth) / 2 + gap);
+          const wing = panel(
+            'athlete portrait',
+            wall,
+            wingWidth,
+            ah,
+            ay,
+            wings,
+            px,
+            0.18,
+          );
+          const uv = wing.getVerticesData('uv')!;
+          for (let i = 0; i < uv.length; i += 2)
+            uv[i] =
+              (s < 0 ? 0.25 : 0.75) + ((uv[i] - 0.5) * wingWidth) / (ah * 3);
+          wing.setVerticesData('uv', uv);
+        }
       }
+      const bottom = ay - ah / 2 - 0.018;
+      panel('gallery strip', wall, total, 0.036, bottom, light, 0, 0.186);
       panel(
-        'art frame',
-        d.artWall,
-        fitted.width + 0.1,
-        ah + 0.1,
-        ay,
-        structure,
+        'gallery uplight',
+        wall,
+        total,
+        Math.min(1.05, ah * 0.6),
+        bottom,
+        spill,
         0,
-        0.175,
+        0.19,
       );
-      panel(
-        'art strip',
-        d.artWall,
-        fitted.width,
-        0.046,
-        ay - ah / 2 - 0.016,
-        light,
-        0,
-        0.186,
-      );
-      panel(
-        'statement wall art',
-        d.artWall,
-        fitted.width,
-        ah,
-        ay,
-        art,
-        0,
-        0.18,
-      );
+      const lamps = Math.min(16, Math.ceil(total / 3));
+      for (let i = 0; i < lamps; i++) {
+        const x = total * ((i + 0.5) / lamps - 0.5);
+        panel('gallery pool', wall, total / lamps, ah, ay, wash, x, 0.188);
+      }
     }
     if (d.sign && d.signText)
       panel(
@@ -592,122 +733,90 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       }
     }
     // A visible entry gives the first-person space a point of arrival.
-    panel('entry frame', 'front', 2.3, 2.65, 1.325, structure, 0, 0.14);
-    panel('entry glazing', 'front', 2.08, 2.43, 1.325, glass, 0, 0.15);
-    panel('entry split', 'front', 0.055, 2.45, 1.325, structure, 0, 0.17);
-    if (d.ceiling !== 'open') {
-      box('ceiling surface', [w, 0.12, depth], [0, h + 0.07, 0], roof, cutaway);
-      const step = Math.max(d.ceiling === 'tiles' ? 1.2 : 4, depth / 100);
-      for (let z = -depth / 2; z <= depth / 2; z += step)
-        box(
-          'ceiling transverse structure',
-          [w, d.ceiling === 'tiles' ? 0.025 : 0.22, 0.045],
-          [0, h - 0.09, z],
-          structure,
-          cutaway,
+    if (d.mirrorWall !== 'front' && (!layout.mural || d.artWall !== 'front')) {
+      panel(
+        'entry frame',
+        'front',
+        2.34,
+        2.65,
+        1.325,
+        structure,
+        0,
+        0.12,
+        0.12,
+      );
+      panel('entry glazing', 'front', 2.12, 2.45, 1.325, glass, 0, 0.19);
+      panel(
+        'entry split',
+        'front',
+        0.062,
+        2.46,
+        1.325,
+        structure,
+        0,
+        0.207,
+        0.032,
+      );
+      panel(
+        'entry transom',
+        'front',
+        2.2,
+        0.081,
+        2.22,
+        structure,
+        0,
+        0.207,
+        0.032,
+      );
+      panel('entry safety band', 'front', 2.12, 0.043, 1.47, metal, 0, 0.2);
+      panel('kick plates', 'front', 2.12, 0.2, 0.18, trim, 0, 0.2);
+      for (const offset of [-0.111, 0.111]) {
+        panel(
+          'door pull',
+          'front',
+          0.031,
+          0.69,
+          1.18,
+          trim,
+          offset,
+          0.24,
+          0.038,
         );
-      for (
-        let x = -w / 2;
-        x <= w / 2;
-        x += Math.max(d.ceiling === 'tiles' ? 1.2 : 5, w / 100)
-      )
-        box(
-          'ceiling longitudinal structure',
-          [0.045, d.ceiling === 'tiles' ? 0.025 : 0.2, depth],
-          [x, h - 0.09, 0],
-          structure,
-          cutaway,
-        );
-      if (d.ceiling === 'industrial') {
-        // Corrugated roof seams and ventilation ducts provide scale overhead.
-        for (let x = -w / 2; x < w / 2; x += Math.max(0.6, w / 120))
-          box(
-            'roof corrugation',
-            [0.025, 0.04, depth],
-            [x, h - 0.015, 0],
-            structure,
-            cutaway,
+        for (const y of [0.9, 1.46])
+          panel(
+            'pull fixing',
+            'front',
+            0.035,
+            0.035,
+            y,
+            trim,
+            offset,
+            0.213,
+            0.066,
           );
-        for (const x of [-w * 0.3, w * 0.3]) {
-          const duct = MeshBuilder.CreateCylinder(
-            'ventilation duct',
-            { diameter: 0.38, height: depth - 1, tessellation: 12 },
-            scene,
-          );
-          duct.rotation.x = Math.PI / 2;
-          duct.position.set(x, h - 0.38, 0);
-          duct.material = roof;
-          duct.parent = cutaway;
-          duct.isPickable = false;
-        }
       }
+      panel(
+        'exit housing',
+        'front',
+        0.55,
+        0.225,
+        2.8,
+        structure,
+        0,
+        0.145,
+        0.095,
+      );
+      panel('exit', 'front', 0.502, 0.188, 2.8, exitSign, 0, 0.2);
     }
-    const cols = Math.max(1, Math.min(12, Math.floor(w / 6))),
-      rows = Math.max(1, Math.min(12, Math.floor(depth / 6)));
-    for (let col = 0; col < cols; col++)
-      for (let row = 0; row < rows; row++) {
-        const x = -w / 2 + (w / cols) * (col + 0.5),
-          z = -depth / 2 + (depth / rows) * (row + 0.5),
-          y = h - 0.55;
-        const fw = Math.min(4.6, w / cols - 1),
-          fd = Math.min(4.6, depth / rows - 1);
-        if (d.fixtures === 'frames') {
-          for (const dz of [-fd / 2, fd / 2])
-            box(
-              'suspended LED frame',
-              [fw, 0.045, 0.065],
-              [x, y, z + dz],
-              light,
-              cutaway,
-            );
-          for (const dx of [-fw / 2, fw / 2])
-            box(
-              'suspended LED frame',
-              [0.065, 0.045, fd],
-              [x + dx, y, z],
-              light,
-              cutaway,
-            );
-          for (const dx of [-fw / 2, fw / 2])
-            box(
-              'light suspension',
-              [0.014, 0.43, 0.014],
-              [x + dx, h - 0.3, z],
-              structure,
-              cutaway,
-            );
-        } else if (d.fixtures === 'panels') {
-          box(
-            'ceiling light housing',
-            [1.3, 0.07, 2.5],
-            [x, h - 0.15, z],
-            structure,
-            cutaway,
-          );
-          box(
-            'white light panel',
-            [1.2, 0.035, 2.4],
-            [x, h - 0.2, z],
-            white,
-            cutaway,
-          );
-        } else {
-          box(
-            'linear white light',
-            [0.11, 0.045, fd],
-            [x - 0.16, y, z],
-            white,
-            cutaway,
-          );
-          box(
-            'linear accent light',
-            [0.045, 0.04, fd],
-            [x + 0.16, y, z],
-            light,
-            cutaway,
-          );
-        }
-      }
+    buildCeiling(cutaway, r, d, {
+      deck: roof.mat,
+      steel: structure,
+      metal,
+      trim,
+      white,
+      light,
+      black,
+    });
     // Retain independent visibility for each wall while sharing materials.
     const groups = new Map<string, Mesh[]>();
     for (const parent of [roomRoot, cutaway]) {
@@ -726,7 +835,8 @@ export function createGymRoom(scene: Scene, coarse: boolean) {
       if (!combined) continue;
       combined.parent = parent;
       combined.isPickable = false;
-      combined.receiveShadows = combined.material !== spill;
+      combined.receiveShadows =
+        !side && parent === roomRoot && combined.material !== spill;
       if (side) {
         if (!faces.has(side)) faces.set(side, []);
         faces.get(side)!.push(combined);
